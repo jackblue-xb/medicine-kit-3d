@@ -1,0 +1,67 @@
+# Tủ y tế 3D
+
+Website xem 3D tủ y tế văn phòng, dựng lại từ ảnh và video trong `C:\Users\T14S\Downloads\medicine-kit`. Mô hình giữ đúng thứ tự lồng nhau: **Tủ → khoang / tầng → hộp thuốc Inochi → khay trên → từng món → từng gói / viên / chiếc bên trong** (ví dụ hộp khẩu trang → từng chiếc → 4 lớp; vỉ thuốc → viên lẻ; cụm chai → từng chai tách ra). Mỗi món có thông tin: tác dụng, thành phần, cách dùng, lưu ý, vị trí lấy ở đâu và ảnh gốc.
+
+## Chạy
+
+```bash
+npm install          # chỉ cần khi build lại
+npm run build        # gộp src/ → public/app.min.js (đã build sẵn)
+npm run serve        # mở http://localhost:5173
+```
+
+Cũng có thể mở thẳng `public/index.html` bằng trình duyệt, không cần server. Muốn đưa lên mạng thì upload nguyên thư mục `public/` lên bất kỳ static host nào (Netlify, Vercel, GitHub Pages, S3…).
+
+## Hai chế độ
+
+Trang tự nhận chế độ theo thiết bị: màn hình cảm ứng hoặc rộng dưới 760 px dùng Mobile. Có thể ép bằng `?mode=web` / `?mode=mobile`, hoặc bấm link "Đổi chế độ" ở cuối màn hình.
+
+| | Mobile (chỉ xem) | Web (khám phá) |
+|---|---|---|
+| Xoay, phóng to camera | ✔ (1 ngón xoay, 2 ngón phóng) | ✔ (chuột trái xoay, chuột phải dời, cuộn phóng) |
+| Chạm để mở và tách từng lớp | ✔ | ✔ |
+| Bảng thông tin | Bottom-sheet, chạm thanh kéo để mở rộng | Bảng bên phải |
+| Kéo món đồ ra (lấy ra) | | ✔ kéo thả; ra ngoài mép bàn thì rơi xuống sàn |
+| Soi kỹ (xoay 360°, phóng) | | ✔ nhấn đúp, hoặc nút "Soi kỹ" |
+| X-ray nhìn xuyên vỏ tủ, hộp | | ✔ nút X-ray, phím `X` |
+| Danh mục dạng cây + tìm kiếm | | ✔ nút Danh mục, phím `/` |
+| Tham quan tự động | ✔ | ✔ |
+
+**Mỗi người xem một kiểu riêng:**
+- Mỗi món có link riêng, ví dụ `…/#efferalgan`, `…/#omron`. Nút "Sao chép link món này" lấy link; người nhận mở ra sẽ thấy đúng món đó, các lớp bên ngoài tự mở sẵn.
+- Ở bản web, bố cục sau khi kéo đồ ra được lưu trong `localStorage` của từng trình duyệt. Mỗi người có bố cục riêng. Nút "Xếp gọn" trả mọi món về vị trí trưng bày.
+
+## Hiệu năng (mục tiêu: laptop iGPU và điện thoại tầm trung)
+
+- **Không dùng file 3D nặng.** Mọi vật thể là hình học thủ tục; nhãn sản phẩm vẽ bằng canvas. Gói JS khoảng 214 KB gzip. Ảnh gốc 38 tấm WebP (~1 MB) chỉ tải khi mở bảng thông tin.
+- **Chỉ vẽ khi có thay đổi.** Khi đứng yên, GPU gần như không làm việc, nên ít hao pin.
+- Các cụm chai giống nhau dùng `InstancedMesh`. Đo trên trình duyệt: web khoảng 100 draw call / dưới 10k tam giác, mobile khoảng 25 draw call.
+- Mobile: tắt bóng đổ thật (dùng bóng mờ giả), tắt khử răng cưa, texture 60% độ phân giải, pixel ratio tối đa 1.5.
+- Tự hạ độ phân giải nếu đo thấy khung hình chậm (> 26 ms mỗi khung).
+
+## Cấu trúc
+
+```
+src/data.js      danh mục: tên, tác dụng, thành phần, lưu ý, vị trí, ảnh nguồn
+src/textures.js  nhãn và bề mặt vẽ bằng canvas
+src/models.js    dựng tủ, hộp thuốc, chai, vỉ thuốc, hộp sản phẩm…
+src/app.js       scene, tách lớp, chọn, kéo thả, soi kỹ, X-ray, UI, 2 chế độ
+public/          bản chạy (index.html, style.css, app.min.js, photos/)
+tools/           thumbs.py (tạo ảnh), shot.mjs và interact.mjs (kiểm thử headless)
+```
+
+## Nguồn thông tin và độ tin cậy
+
+- Thông tin mỗi món được đọc từ nhãn trong ảnh. Bảng thông tin ghi rõ tên file ảnh (ví dụ `22.jpeg` cho thành phần Hoạt Huyết Dưỡng Não, `36.jpeg` cho thông số Omron MC-246).
+- Mục đánh dấu **❓** là chưa xác định chắc: chăn họa tiết xanh, xấp giấy, chất liệu từng lớp khẩu trang (dùng cấu tạo phổ biến). Các chai ở khoang phụ là nước muối cá nhân có decal ghi tên; web cố ý không hiển thị tên người.
+- Kích thước tủ và hộp là **ước lượng theo tỉ lệ ảnh**, chưa đo thực tế. Số chai là đếm gần đúng theo ảnh 63.
+- Phần tác dụng và lưu ý thuốc chỉ để tham khảo. Trước khi dùng thuốc, đọc hướng dẫn sử dụng hoặc hỏi dược sĩ, bác sĩ.
+
+## Kiểm thử
+
+```bash
+npm run serve   # ở 1 terminal
+node tools/shot.mjs out web          # chụp lần lượt các lớp (web)
+node tools/shot.mjs out mobile       # bản mobile
+node tools/interact.mjs out          # chạm thật, kéo thả, nhấn đúp, X-ray
+```

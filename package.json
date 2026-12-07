@@ -1,0 +1,22 @@
+{
+  "name": "medicine-kit-3d",
+  "version": "1.0.0",
+  "description": "Tủ y tế 3D (web + mobile)",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=public/app.min.js",
+    "dev": "esbuild src/app.js --bundle --format=iife --sourcemap --outfile=public/app.min.js --servedir=public --watch",
+    "serve": "python -m http.server 5173 -d public"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.0.0"
+  },
+  "private": true
+}
