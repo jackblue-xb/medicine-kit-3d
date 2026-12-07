@@ -22,6 +22,7 @@ export function printedBox(dims, faces, bg = '#fff', cell = 256) {
   return mesh(geo, M({ map: net.tex }));
 }
 
+const keep = (m) => { m.userData.xkeep = true; return m; };
 function plainBox(w, h, d, color, x = 0, y = 0, z = 0, mat) {
   const g = new THREE.BoxGeometry(w, h, d);
   const m = mesh(g, mat || M({ color }));
@@ -75,19 +76,24 @@ export function bottle({ size = 'big', label, glass = 0xe8f4ff, glassOpacity = 0
 }
 
 // Cụm chai giống nhau -> InstancedMesh (3-4 draw call cho cả cụm)
-export function bottleCluster(kind, offsets) {
+export function bottleCluster(kind, offsets, fills) {
   const G = bottleGeos('big');
   const grp = new THREE.Group();
+  const lq = new THREE.CylinderGeometry(G.b.r * 0.9, G.b.r * 0.9, 1, LQ.seg);
+  lq.translate(0, 0.5, 0);
   const parts = [
+    [lq, M({ color: 0x8ccbea, transparent: true, opacity: 0.72, depthWrite: false }), true],
     [G.glass, M({ color: 0xe8f4ff, transparent: true, opacity: 0.42, depthWrite: false })],
     [G.label, M({ map: bottleLabel(kind) })],
     [G.capBase, M({ color: 0xffffff })],
     [G.tip, M({ color: 0xffffff })],
   ];
   const m4 = new THREE.Matrix4();
-  for (const [geo, mat] of parts) {
+  const hs = offsets.map((o, i) => G.b.body * 0.95 * (fills ? fills[i] : 1));
+  for (const [geo, mat, isLiquid] of parts) {
     const im = new THREE.InstancedMesh(geo, mat, offsets.length);
-    offsets.forEach(([x, z, ry = 0], i) => { m4.makeRotationY(ry); m4.setPosition(x, 0, z); im.setMatrixAt(i, m4); });
+    if (isLiquid) im.userData.h = hs;
+    offsets.forEach(([x, z, ry = 0], i) => { m4.makeRotationY(ry); if (isLiquid) m4.scale(new THREE.Vector3(1, hs[i], 1)); m4.setPosition(x, 0.004, z); im.setMatrixAt(i, m4); });
     im.castShadow = true; im.receiveShadow = true;
     im.computeBoundingSphere();
     grp.add(im);
@@ -204,8 +210,8 @@ export function kitBody() {
   const { W, D, H, T } = KIT;
   const grp = new THREE.Group();
   const cm = M({ color: CREAM });
-  grp.add(plainBox(W, T, D, 0, 0, 0, 0, cm));
-  grp.add(plainBox(W, H, T, 0, 0, 0, -D / 2 + T / 2, cm));
+  grp.add(keep(plainBox(W, T, D, 0, 0, 0, 0, cm)));
+  grp.add(keep(plainBox(W, H, T, 0, 0, 0, -D / 2 + T / 2, cm)));
   grp.add(plainBox(T, H, D, 0, -W / 2 + T / 2, 0, 0, cm));
   grp.add(plainBox(T, H, D, 0, W / 2 - T / 2, 0, 0, cm));
   // mặt trước có in nhãn Inochi
@@ -242,7 +248,7 @@ export function trayBody() {
   const { W, D, H } = TRAY; const t = 0.004;
   const grp = new THREE.Group();
   const cm = M({ color: 0xf3ece0 });
-  grp.add(plainBox(W, t, D, 0, 0, 0, 0, cm));
+  grp.add(keep(plainBox(W, t, D, 0, 0, 0, 0, cm)));
   grp.add(plainBox(W, H, t, 0, 0, 0, -D / 2, cm));
   grp.add(plainBox(W, H, t, 0, 0, 0, D / 2, cm));
   grp.add(plainBox(t, H, D, 0, -W / 2, 0, 0, cm));
@@ -262,16 +268,16 @@ export function cabinetBody() {
   const grp = new THREE.Group();
   const inner = M({ map: woodTex('#dcc29a'), color: 0xffffff });
   const outer = M({ map: woodTex('#cfae80', 'rgba(110,70,30,0.22)') });
-  grp.add(plainBox(W - 0.04, plinth, D - 0.06, 0, 0, 0, -0.01, M({ color: 0x3b3b3b })));
-  grp.add(plainBox(W, T, D, 0, 0, plinth, 0, inner));                     // đáy
+  grp.add(keep(plainBox(W - 0.04, plinth, D - 0.06, 0, 0, 0, -0.01, M({ color: 0x3b3b3b }))));
+  grp.add(keep(plainBox(W, T, D, 0, 0, plinth, 0, inner)));               // đáy
   grp.add(plainBox(W, T, D, 0, 0, H - T, 0, outer));                       // nóc
   grp.add(plainBox(T, H - plinth, D, 0, -W / 2 + T / 2, plinth, 0, outer)); // hông trái
   grp.add(plainBox(T, H - plinth, D, 0, W / 2 - T / 2, plinth, 0, outer));  // hông phải
-  grp.add(plainBox(W, H - plinth, T, 0, 0, plinth, -D / 2 + T / 2, inner)); // hậu
+  grp.add(keep(plainBox(W, H - plinth, T, 0, 0, plinth, -D / 2 + T / 2, inner))); // hậu
   grp.add(plainBox(T, H - plinth - T, D - T, 0, divX, plinth + T, T / 2, inner)); // vách ngăn
   const lw = divX + W / 2 - T * 1.5, rw = W / 2 - divX - T * 1.5;
-  grp.add(plainBox(lw, T, D - T * 2, 0, (-W / 2 + T + divX) / 2, shelfY, T / 2, inner));
-  grp.add(plainBox(rw, T, D - T * 2, 0, (divX + W / 2 - T) / 2, shelfY, T / 2, inner));
+  grp.add(keep(plainBox(lw, T, D - T * 2, 0, (-W / 2 + T + divX) / 2, shelfY, T / 2, inner)));
+  grp.add(keep(plainBox(rw, T, D - T * 2, 0, (divX + W / 2 - T) / 2, shelfY, T / 2, inner)));
   return grp;
 }
 
@@ -480,4 +486,14 @@ export function foldedBlanket() {
     grp.add(m);
   }
   return grp;
+}
+
+// Biển nhãn dán trên tủ (mặt phẳng in chữ)
+export function sign(w, h, draw, xkeep = false) {
+  const [c, x] = canvas(512, Math.round(512 * h / w));
+  draw(x, 512, Math.round(512 * h / w));
+  const g = new THREE.PlaneGeometry(w, h);
+  const m = new THREE.Mesh(g, M({ map: toTex(c), transparent: true }));
+  if (xkeep) m.userData.xkeep = true;
+  return m;
 }

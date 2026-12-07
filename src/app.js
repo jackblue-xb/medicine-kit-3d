@@ -137,23 +137,55 @@ cab.home = { pos: new V3(), quat: new Q4() }; cab.exp = cab.home; cab.scale0 = n
 cab.onOpen = () => doors.forEach((d, i) => tweenRotY(d, d.userData.openAngle, 900 + i * 120));
 cab.onClose = () => doors.forEach((d) => tweenRotY(d, 0, 700));
 
+// Nhãn trên tủ: 2/3 trái = đồ mới chưa dùng, 1/3 phải = chai đang dùng dở (chai cá nhân)
+function plaque(title, sub, color) {
+  return (x, W, H) => {
+    x.fillStyle = '#ffffff'; TX.rrect(x, 4, 4, W - 8, H - 8, 18); x.fill();
+    x.fillStyle = color; TX.rrect(x, 4, 4, W - 8, H * 0.5, 18); x.fill(); x.fillRect(4, H * 0.3, W - 8, H * 0.24);
+    TX.txt(x, title, W / 2, H * 0.38, { size: H * 0.24, color: '#fff', align: 'center', weight: 900, maxW: W - 30 });
+    TX.txt(x, sub, W / 2, H * 0.8, { size: H * 0.17, color: '#333', align: 'center', weight: 600, maxW: W - 30 });
+  };
+}
+const DOOR_SIGNS = [
+  plaque('NƯỚC MUỐI MỚI', 'Chai chưa dùng · lấy ở đây', '#1e88e5'),
+  plaque('HỘP THUỐC · KHẨU TRANG', 'Cồn · gạc · khẩu trang mới', '#2e9e4f'),
+  plaque('ĐANG DÙNG DỞ', 'Chai cá nhân có dán tên', '#e8892b'),
+];
+doors.forEach((d, i) => {
+  const s = B.sign(0.3, 0.09, DOOR_SIGNS[i]);
+  const dir = i === 0 ? 1 : -1, dw = CAB.W / 3 - 0.003;
+  s.position.set(dir * dw / 2, 0.5, CAB.T / 2 + 0.0008);
+  d.add(s);
+});
+function strip(text, color) {
+  return (x, W, H) => { x.fillStyle = color; x.fillRect(0, 0, W, H); TX.txt(x, text, W / 2, H * 0.74, { size: H * 0.62, color: '#fff', align: 'center', weight: 800, maxW: W - 10 }); };
+}
+const shelfL = B.sign(0.42, 0.016, strip('▲ NƯỚC MUỐI MỚI – CHƯA DÙNG', '#1e88e5'), true);
+shelfL.position.set(-0.17, CAB.shelfY + CAB.T / 2, CAB.D / 2 - CAB.T / 2 + 0.0012);
+const shelfR = B.sign(0.3, 0.016, strip('▲ ĐANG DÙNG DỞ – CHAI CÓ TÊN', '#e8892b'), true);
+shelfR.position.set(0.4, CAB.plinth + CAB.T / 2, CAB.D / 2 + 0.0012);
+cabObj.add(shelfL, shelfR);
+
 const planterN = node('planter', B.planter(), 'cabinet', { static: true });
 place(planterN, [0, 0, 0], null, true);
 
 // --- tiện ích cho chi tiết bên trong ---
 // inner: chỉ hiện khi container cha được mở (tiết kiệm draw call khi đóng)
 function inner(n) { n.inner = true; n.obj.visible = false; n.obj.scale.setScalar(0.001); return n; }
-function clusterNode(id, kind, offs, spread, home, exp) {
-  const obj = B.bottleCluster(kind, offs);
+function clusterNode(id, kind, offs, spread, home, exp, fills) {
+  const obj = B.bottleCluster(kind, offs, fills);
   const n = node(id, obj, 'cabinet', { container: true });
   place(n, home, exp);
   const ims = obj.children, m4 = new THREE.Matrix4();
   const setK = (k) => {
     offs.forEach((o, i) => {
       const t = spread[i];
-      m4.makeRotationY(o[2] + (t[2] - o[2]) * k);
-      m4.setPosition(o[0] + (t[0] - o[0]) * k, 0, o[1] + (t[1] - o[1]) * k);
-      ims.forEach((im) => im.setMatrixAt(i, m4));
+      ims.forEach((im) => {
+        m4.makeRotationY(o[2] + (t[2] - o[2]) * k);
+        if (im.userData.h) m4.scale(new V3(1, im.userData.h[i], 1));
+        m4.setPosition(o[0] + (t[0] - o[0]) * k, 0.004, o[1] + (t[1] - o[1]) * k);
+        im.setMatrixAt(i, m4);
+      });
     });
     ims.forEach((im) => { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.computeBoundingBox(); });
   };
@@ -287,14 +319,13 @@ place(node('povidine', B.bottle({ size: 'tiny', label: 'povidine', glass: 0xc98a
 place(kit, [-0.38, FL, 0], [-0.14, PL, 0.8]);
 
 // --- Kệ dưới & khoang phụ ---
-place(node('blanket', B.foldedBlanket(), 'cabinet'), [-0.11, FL, 0, 0, 0.12, 0], [0.06, PL, 1.12, 0, -0.1, 0]);
 const alcOffs = [], alcSpread = [];
 for (const x of [-0.0375, 0.0375]) for (const z of [-0.1125, -0.0375, 0.0375, 0.1125]) { alcOffs.push([x, z, (x + z) * 9]); alcSpread.push([x * 1.5, z * 1.45, 0]); }
 clusterNode('alcohol_b', 'alcohol', alcOffs, alcSpread, [0.1, FL, 0], [0.06, PL, 0.56, 0, P2, 0]);
 
 const sbOffs = [], sbSpread = [];
 for (const x of [-0.075, 0, 0.075]) for (const z of [-0.0375, 0.0375]) { sbOffs.push([x, z, x * 20]); sbSpread.push([x * 1.4, z * 1.5, 0]); }
-clusterNode('saline_b', 'salineB', sbOffs, sbSpread, [0.4, FL, 0], [0.45, PL, 0.56]);
+clusterNode('saline_b', 'salineB', sbOffs, sbSpread, [0.4, FL, 0], [0.45, PL, 0.56], [0.55, 0.3, 0.7, 0.42, 0.62, 0.25]);
 
 place(node('papers', B.printedBox([0.21, 0.006, 0.28], TX.FACES.papers, '#fafafa', 192), 'cabinet'), [0.4, SH, 0.04, 0, 0.05, 0], [0.76, PL, 1.12]);
 
@@ -616,13 +647,22 @@ $('#search').addEventListener('input', (e) => {
 
 // X-ray (web): làm trong suốt vỏ tủ / hộp để nhìn xuyên
 let xray = false;
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x5a4630, transparent: true, opacity: 0.6 });
 function setXray(on) {
   xray = on;
+  // Giữ lại vách sau, đáy, kệ (đặc) + viền khung -> vẫn nhận ra hình tủ / hộp
   for (const id of ['cabinet', 'kit', 'kit_lid', 'tray']) {
-    for (const m of nodes[id].mats) {
-      const b = m.userData.base;
-      m.transparent = on ? true : b.t; m.opacity = on ? 0.16 : b.o; m.depthWrite = on ? false : b.d; m.needsUpdate = true;
-    }
+    ownMeshes(nodes[id], (m) => {
+      if (m.userData.xkeep) return;
+      for (const mt of Array.isArray(m.material) ? m.material : [m.material]) {
+        const b = mt.userData.base;
+        mt.transparent = on ? true : b.t; mt.opacity = on ? 0.1 : b.o; mt.depthWrite = on ? false : b.d; mt.needsUpdate = true;
+      }
+      if (m.geometry.type === 'BoxGeometry') {
+        if (!m.userData.edges) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), edgeMat); e.raycast = () => {}; m.add(e); m.userData.edges = e; }
+        m.userData.edges.visible = on;
+      }
+    });
   }
   $('#btnXray').classList.toggle('on', on);
   dirty();

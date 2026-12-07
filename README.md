@@ -53,7 +53,7 @@ tools/           thumbs.py (tạo ảnh), shot.mjs và interact.mjs (kiểm th�
 ## Nguồn thông tin và độ tin cậy
 
 - Thông tin mỗi món được đọc từ nhãn trong ảnh. Bảng thông tin ghi rõ tên file ảnh (ví dụ `22.jpeg` cho thành phần Hoạt Huyết Dưỡng Não, `36.jpeg` cho thông số Omron MC-246).
-- Mục đánh dấu **❓** là chưa xác định chắc: chăn họa tiết xanh, xấp giấy, chất liệu từng lớp khẩu trang (dùng cấu tạo phổ biến). Các chai ở khoang phụ là nước muối cá nhân có decal ghi tên; web cố ý không hiển thị tên người.
+- Mục đánh dấu **❓** là chưa xác định chắc: xấp giấy, chất liệu từng lớp khẩu trang (dùng cấu tạo phổ biến). Các chai ở khoang phụ là nước muối cá nhân có decal ghi tên; web cố ý không hiển thị tên người.
 - Kích thước tủ và hộp là **ước lượng theo tỉ lệ ảnh**, chưa đo thực tế. Số chai là đếm gần đúng theo ảnh 63.
 - Phần tác dụng và lưu ý thuốc chỉ để tham khảo. Trước khi dùng thuốc, đọc hướng dẫn sử dụng hoặc hỏi dược sĩ, bác sĩ.
 

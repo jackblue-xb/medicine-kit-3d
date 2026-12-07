@@ -16,7 +16,7 @@ export const INFO = {
   cabinet: {
     name: 'Tủ y tế văn phòng (tủ gỗ kèm bồn cây)',
     cat: 'container',
-    effect: 'Tủ gỗ thấp, nóc là bồn trồng 2 chậu lưỡi hổ. Thân tủ có 3 cánh: 2 cánh bên trái mở vào khoang chính (2 tầng), cánh bên phải mở vào khoang phụ (2 tầng).',
+    effect: 'Tủ gỗ thấp, nóc là bồn trồng 2 chậu lưỡi hổ. Thân tủ có 3 cánh. 2/3 bên trái (2 cánh) là khoang chính, chứa đồ MỚI chưa dùng: nước muối mới, cồn, khẩu trang, hộp thuốc. 1/3 bên phải (1 cánh) là khoang phụ, chứa các chai nước muối ĐANG DÙNG DỞ của từng người. Trên cánh tủ và mép kệ có dán nhãn để dễ phân biệt.',
     where: 'Đặt giữa khu bàn làm việc của văn phòng.',
     qty: '1 tủ · 3 cánh · 2 khoang · 4 tầng',
     photos: ['56', '76', '63', '55'],
@@ -47,12 +47,12 @@ export const INFO = {
     photos: ['51', '63'],
   },
   saline_a: {
-    name: 'Nước muối sinh lý NaCl 0.9% Pharmacity (chai 500 ml)',
+    name: 'Nước muối sinh lý NaCl 0.9% Pharmacity – chai MỚI, chưa dùng (500 ml)',
     cat: 'antiseptic',
     effect: 'Dung dịch Natri Clorid 0.9% dùng rửa vết thương, rửa mắt và mũi, súc miệng.',
     usage: 'Rửa sạch vết thương trước khi sát khuẩn và đắp gạc. Chai đã mở nên dùng hết sớm.',
     qty: 'Khoảng 13 chai (đếm theo ảnh 63)',
-    where: 'Khoang chính, tầng trên, xếp thành hàng sát vách sau.',
+    where: 'Khoang chính (2/3 bên trái tủ), tầng trên, xếp hàng sát vách sau. Cánh tủ ngoài cùng bên trái và mép kệ có nhãn "Nước muối mới – chưa dùng".',
     photos: ['64', '63'],
   },
   alcohol_spray: {
@@ -238,14 +238,6 @@ export const INFO = {
     where: 'Hộp thuốc → thùng dưới.',
     photos: ['12'],
   },
-  blanket: {
-    name: 'Chăn mỏng họa tiết xanh (gấp gọn) ❓',
-    cat: 'other',
-    unsure: true,
-    effect: 'Tấm vải mềm họa tiết caro và hoa văn xanh kem, nhìn giống chăn lông mỏng (ảnh 63). Chưa mở ra để xác định chắc chắn.',
-    where: 'Khoang chính, tầng dưới, ở giữa.',
-    photos: ['63'],
-  },
   alcohol_b: {
     name: 'Cồn y tế 70° Pharmacity (chai 500 ml)',
     cat: 'antiseptic',
@@ -264,12 +256,12 @@ export const INFO = {
     photos: ['55'],
   },
   saline_b: {
-    name: 'Nước muối 500 ml – chai cá nhân có dán tên',
+    name: 'Nước muối 500 ml – chai ĐANG DÙNG DỞ (cá nhân, có dán tên)',
     cat: 'antiseptic',
-    effect: 'Chai nước muối nhãn xanh, cùng loại với chai ở khoang chính. Mỗi chai có dán decal ghi tên người dùng: đây là chai riêng của từng người (ảnh 55). Tờ decal và bút lông ở khoang chính dùng để ghi những nhãn tên này.',
+    effect: 'Chai nước muối nhãn xanh, cùng loại với chai ở khoang chính, nhưng đã mở và đang dùng dở (mực nước mỗi chai một khác). Mỗi chai dán decal ghi tên người dùng, là chai riêng của từng người (ảnh 55). Tờ decal và bút lông ở khoang chính dùng để ghi những nhãn tên này.',
     usage: 'Chỉ dùng chai có tên mình. Muốn lấy chai mới thì lấy ở khoang chính, rồi dán decal ghi tên.',
     qty: 'Khoảng 6 chai',
-    where: 'Khoang phụ, tầng dưới.',
+    where: 'Khoang phụ (1/3 bên phải tủ), tầng dưới. Cánh tủ bên phải và mép đáy có nhãn "Đang dùng dở – chai có tên".',
     photos: ['55'],
   },
 
