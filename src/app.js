@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { INFO, CATS, TOUR } from './data.js';
 import * as TX from './textures.js';
 import * as B from './models.js';
+import LOGO_URL from '../public/brand/xbrain-logo-480.png';
 
 const { Vector3: V3, Quaternion: Q4, Euler, Box3 } = THREE;
 const $ = (s) => document.querySelector(s);
@@ -29,8 +30,9 @@ if (SHADOWS) {
 }
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xe8e5df);
-scene.fog = new THREE.Fog(0xe8e5df, 6, 13);
+// Nền trung tính theo Brand Guideline XBrain mục 3.1 (trắng / xám #D3D1CF)
+scene.background = new THREE.Color(0xeceae7);
+scene.fog = new THREE.Fog(0xeceae7, 6, 13);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 30);
 const HOME_CAM = { pos: new V3(1.75, 1.75, 2.95), target: new V3(0, 0.62, 0.1) };
 camera.position.set(3.4, 2.6, 4.6);
@@ -137,34 +139,66 @@ cab.home = { pos: new V3(), quat: new Q4() }; cab.exp = cab.home; cab.scale0 = n
 cab.onOpen = () => doors.forEach((d, i) => tweenRotY(d, d.userData.openAngle, 900 + i * 120));
 cab.onClose = () => doors.forEach((d) => tweenRotY(d, 0, 700));
 
+// ---- Nhận diện XBrain trong cảnh 3D ----
+// Màu phân vai: Brand Guideline mục 3.2 Secondary Colors (dùng để phân biệt vai trò); cam chính mục 3.1.
+const BRAND = { orange: '#F97C00', teal: '#425453', blue: '#007BC1', green: '#25AC9D' };
+const HEAD = '"Manrope", "Segoe UI", Roboto, Arial, sans-serif';
+// Biển vẽ bằng canvas: vẽ ngay, rồi vẽ lại khi font Manrope tải xong
+function brandSign(w, h, draw, xkeep) {
+  const m = B.sign(w, h, draw, xkeep);
+  const redraw = () => {
+    const tex = m.material.map, c = tex.image, x = c.getContext('2d');
+    x.clearRect(0, 0, c.width, c.height); draw(x, c.width, c.height); tex.needsUpdate = true; dirty();
+  };
+  if (document.fonts) document.fonts.load(`800 20px ${HEAD}`).then(redraw, () => {});
+  m.userData.redraw = redraw;
+  return m;
+}
 // Nhãn trên tủ: 2/3 trái = đồ mới chưa dùng, 1/3 phải = chai đang dùng dở (chai cá nhân)
 function plaque(title, sub, color) {
   return (x, W, H) => {
     x.fillStyle = '#ffffff'; TX.rrect(x, 4, 4, W - 8, H - 8, 18); x.fill();
     x.fillStyle = color; TX.rrect(x, 4, 4, W - 8, H * 0.5, 18); x.fill(); x.fillRect(4, H * 0.3, W - 8, H * 0.24);
-    TX.txt(x, title, W / 2, H * 0.38, { size: H * 0.24, color: '#fff', align: 'center', weight: 900, maxW: W - 30 });
-    TX.txt(x, sub, W / 2, H * 0.8, { size: H * 0.17, color: '#333', align: 'center', weight: 600, maxW: W - 30 });
+    TX.txt(x, title, W / 2, H * 0.38, { size: H * 0.24, color: '#fff', align: 'center', weight: 800, maxW: W - 30, family: HEAD });
+    TX.txt(x, sub, W / 2, H * 0.8, { size: H * 0.17, color: BRAND.teal, align: 'center', weight: 700, maxW: W - 30, family: HEAD });
   };
 }
 const DOOR_SIGNS = [
-  plaque('NƯỚC MUỐI MỚI', 'Chai chưa dùng · lấy ở đây', '#1e88e5'),
-  plaque('HỘP THUỐC · KHẨU TRANG', 'Cồn · gạc · khẩu trang mới', '#2e9e4f'),
-  plaque('ĐANG DÙNG DỞ', 'Chai cá nhân có dán tên', '#e8892b'),
+  plaque('NƯỚC MUỐI MỚI', 'Chai chưa dùng · lấy ở đây', BRAND.blue),
+  plaque('HỘP THUỐC · KHẨU TRANG', 'Cồn · gạc · khẩu trang mới', BRAND.green),
+  plaque('ĐANG DÙNG DỞ', 'Chai cá nhân có dán tên', BRAND.orange),
 ];
 doors.forEach((d, i) => {
-  const s = B.sign(0.3, 0.09, DOOR_SIGNS[i]);
+  const s = brandSign(0.3, 0.09, DOOR_SIGNS[i]);
   const dir = i === 0 ? 1 : -1, dw = CAB.W / 3 - 0.003;
   s.position.set(dir * dw / 2, 0.5, CAB.T / 2 + 0.0008);
   d.add(s);
 });
 function strip(text, color) {
-  return (x, W, H) => { x.fillStyle = color; x.fillRect(0, 0, W, H); TX.txt(x, text, W / 2, H * 0.74, { size: H * 0.62, color: '#fff', align: 'center', weight: 800, maxW: W - 10 }); };
+  return (x, W, H) => { x.fillStyle = color; x.fillRect(0, 0, W, H); TX.txt(x, text, W / 2, H * 0.74, { size: H * 0.62, color: '#fff', align: 'center', weight: 800, maxW: W - 10, family: HEAD }); };
 }
-const shelfL = B.sign(0.42, 0.016, strip('▲ NƯỚC MUỐI MỚI – CHƯA DÙNG', '#1e88e5'), true);
+const shelfL = brandSign(0.42, 0.016, strip('▲ NƯỚC MUỐI MỚI – CHƯA DÙNG', BRAND.blue), true);
 shelfL.position.set(-0.17, CAB.shelfY + CAB.T / 2, CAB.D / 2 - CAB.T / 2 + 0.0012);
-const shelfR = B.sign(0.3, 0.016, strip('▲ ĐANG DÙNG DỞ – CHAI CÓ TÊN', '#e8892b'), true);
+const shelfR = brandSign(0.3, 0.016, strip('▲ ĐANG DÙNG DỞ – CHAI CÓ TÊN', BRAND.orange), true);
 shelfR.position.set(0.4, CAB.plinth + CAB.T / 2, CAB.D / 2 + 0.0012);
 cabObj.add(shelfL, shelfR);
+
+// Biển tài sản ở hông phải tủ: logo XBrain bản màu chính trên nền trắng (mục 2.7, trường hợp 2),
+// đúng file logo gốc, không đổi màu/không hiệu ứng (mục 2.6), chừa vùng trống quanh logo (mục 2.4).
+const logoImg = new Image();
+function assetTag(x, W, H) {
+  x.fillStyle = '#ffffff'; TX.rrect(x, 3, 3, W - 6, H - 6, 22); x.fill();
+  x.fillStyle = BRAND.orange; x.fillRect(3, H - 14, W - 6, 11);
+  const lw = W * 0.62, lh = lw / 3.39;
+  if (logoImg.complete && logoImg.naturalWidth) x.drawImage(logoImg, (W - lw) / 2, H * 0.14, lw, lh);
+  TX.txt(x, 'TỦ Y TẾ VĂN PHÒNG', W / 2, H * 0.8, { size: H * 0.13, color: BRAND.teal, align: 'center', weight: 800, maxW: W - 40, family: HEAD });
+}
+const tag = brandSign(0.24, 0.12, assetTag);
+tag.position.set(CAB.W / 2 + 0.0008, 0.5, 0.02);
+tag.rotation.y = Math.PI / 2;
+cabObj.add(tag);
+logoImg.onload = () => tag.userData.redraw();
+logoImg.src = LOGO_URL;
 
 const planterN = node('planter', B.planter(), 'cabinet', { static: true });
 place(planterN, [0, 0, 0], null, true);
@@ -647,7 +681,7 @@ $('#search').addEventListener('input', (e) => {
 
 // X-ray (web): làm trong suốt vỏ tủ / hộp để nhìn xuyên
 let xray = false;
-const edgeMat = new THREE.LineBasicMaterial({ color: 0x5a4630, transparent: true, opacity: 0.6 });
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x425453, transparent: true, opacity: 0.6 });
 function setXray(on) {
   xray = on;
   // Giữ lại vách sau, đáy, kệ (đặc) + viền khung -> vẫn nhận ra hình tủ / hộp

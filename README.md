@@ -12,6 +12,22 @@ npm run serve        # mở http://localhost:5173
 
 Cũng có thể mở thẳng `public/index.html` bằng trình duyệt, không cần server. Muốn đưa lên mạng thì upload nguyên thư mục `public/` lên bất kỳ static host nào (Netlify, Vercel, GitHub Pages, S3…).
 
+## Nhận diện XBrain
+
+Áp theo `XBrain_Brand Guidelines.pdf` (bản 12/2025, thư mục `xbrain0brand/Bo nhan dien thuong hieu`):
+
+| Thành phần | Áp dụng | Mục trong Guideline |
+|---|---|---|
+| Logo | Dùng nguyên file PNG gốc, chỉ cắt viền trong suốt, không vẽ lại, không đổi màu, không hiệu ứng (`public/brand/`) | 2.1 Primary Logo, 2.6 Logo misuse |
+| Logo đầy đủ | Màn hình chờ 220 px, thẻ góc dưới trái bản web 200 px, biển ở hông phải tủ 3D. Nền trắng nên dùng bản màu cam | 2.5 Minimum size (200 px), 2.7 nền sáng |
+| Biểu tượng X | Thanh trên và favicon (chỗ nhỏ hơn 200 px thì chỉ dùng biểu tượng) | 2.4 Safe Distance (biểu tượng X đứng riêng) |
+| Màu | Cam `#F97C00` (nút, điểm nhấn), teal đậm `#425453` (chữ, tooltip), xám `#D3D1CF`, đào `#FBCAAB` | 3.1 Main Colors |
+| Màu phân vai trên tủ | Xanh `#007BC1` = nước muối mới, xanh ngọc `#25AC9D` = hộp thuốc, cam `#F97C00` = đang dùng dở | 3.2 Secondary Colors |
+| Font | Manrope cho tiêu đề và biển trên tủ, Nunito cho nội dung; tự host trong `public/fonts/` (tiếng Việt và Latin, khoảng 150 KB) | 4.1, 4.2 |
+| Hoạ tiết | Mạch lục giác ở màn hình chờ, độ đậm 14% và chừa trống quanh logo | 5.1 Patterns (dưới 30%) |
+
+❓ Bộ nhận diện không kèm file hoạ tiết gốc, nên `public/brand/pattern.svg` là bản vẽ phỏng theo trang 25. Có file gốc thì thay vào. Bộ cũng chưa có bản logo cho cỡ nhỏ (mục 2.5 có nhắc) nên thanh trên dùng biểu tượng X.
+
 ## Hai chế độ
 
 Trang tự nhận chế độ theo thiết bị: màn hình cảm ứng hoặc rộng dưới 760 px dùng Mobile. Có thể ép bằng `?mode=web` / `?mode=mobile`, hoặc bấm link "Đổi chế độ" ở cuối màn hình.
@@ -46,7 +62,7 @@ src/data.js      danh mục: tên, tác dụng, thành phần, lưu ý, vị tr�
 src/textures.js  nhãn và bề mặt vẽ bằng canvas
 src/models.js    dựng tủ, hộp thuốc, chai, vỉ thuốc, hộp sản phẩm…
 src/app.js       scene, tách lớp, chọn, kéo thả, soi kỹ, X-ray, UI, 2 chế độ
-public/          bản chạy (index.html, style.css, app.min.js, photos/)
+public/          bản chạy (index.html, style.css, app.min.js, photos/, brand/, fonts/)
 tools/           thumbs.py (tạo ảnh), shot.mjs và interact.mjs (kiểm thử headless)
 ```
 
@@ -64,4 +80,5 @@ npm run serve   # ở 1 terminal
 node tools/shot.mjs out web          # chụp lần lượt các lớp (web)
 node tools/shot.mjs out mobile       # bản mobile
 node tools/interact.mjs out          # chạm thật, kéo thả, nhấn đúp, X-ray
+node tools/brandshot.mjs out         # màn hình chờ, biển logo, font đã tải
 ```

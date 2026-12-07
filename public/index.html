@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e8e5df">
-<title>Tủ y tế 3D</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23d93a3a%22/%3E%3Cpath d=%22M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Tủ y tế văn phòng XBrain dựng 3D: từng món thuốc, vật tư, tác dụng và vị trí lấy.">
+<title>Tủ y tế 3D · XBrain</title>
+<link rel="icon" type="image/png" href="brand/xbrain-x-64.png">
+<link rel="apple-touch-icon" href="brand/xbrain-x-128.png">
+<link rel="preload" href="fonts/manrope-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="c"></canvas>
 
 <header id="top">
-  <div class="brand"><span class="dot">+</span><b>Tủ y tế 3D</b></div>
+  <div class="brand"><img class="mark" src="brand/xbrain-x-64.png" alt="XBrain" width="28" height="28"><span class="ttl"><b>Tủ y tế 3D</b><small>Văn phòng XBrain</small></span></div>
   <nav id="crumbs"></nav>
   <div class="tools">
     <button id="btnBack" title="Quay lại (Esc)">◀ Quay lại</button>
@@ -46,7 +49,8 @@
 <div id="tip"></div>
 <div id="toast"></div>
 <div id="lightbox"><img alt=""></div>
-<div id="loader"><div class="spin"></div><p>Đang dựng tủ y tế…</p></div>
+<div id="brandCard" class="web-only"><img src="brand/xbrain-logo-480.png" alt="XBrain" width="200" height="59"></div>
+<div id="loader"><img class="logo" src="brand/xbrain-logo-480.png" alt="XBrain" width="220" height="65"><div class="spin"></div><p>Đang dựng tủ y tế…</p></div>
 
 <script src="app.min.js" defer></script>
 </body>
