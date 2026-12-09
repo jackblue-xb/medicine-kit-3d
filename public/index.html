@@ -39,6 +39,8 @@
 </aside>
 
 <article id="panel"></article>
+<div id="touchGate"><span>Chạm để xem 3D</span></div>
+<button id="gateDone">✓ Xong, cuộn trang</button>
 
 <div id="hint">
   <span class="web-only">Nhấn để mở/tách · Kéo món đồ để <b>lấy ra</b> · Nhấn đúp để <b>soi kỹ</b> · Chuột phải để dời khung nhìn</span>
@@ -56,8 +58,9 @@
     <div class="row">
       <label>Mở sẵn tại<select id="embStart"><option value="">Toàn bộ tủ</option></select></label>
       <label>Chế độ<select id="embMode"><option value="">Tự nhận thiết bị</option><option value="web">Web (khám phá)</option><option value="mobile">Mobile (chỉ xem)</option></select></label>
-      <label>Chiều cao<select id="embH"><option>480</option><option selected>640</option><option>800</option></select></label>
+      <label>Chiều cao<select id="embH"><option value="480">480 px · điện thoại</option><option value="640" selected>640 px · máy tính</option><option value="800">800 px · trang riêng</option></select></label>
     </div>
+    <p class="muted tip">Gợi ý chiều cao: <b>640 px</b> nếu trang chủ yếu xem trên máy tính, <b>480 px</b> nếu hay mở trên điện thoại. Trên điện thoại, khung nhúng hiện lớp "Chạm để xem 3D" để người xem vẫn cuộn trang được.</p>
     <label class="chk"><input type="checkbox" id="embCompact" checked> Giao diện gọn khi nhúng (ẩn thẻ logo lớn, thêm nút "Mở trang đầy đủ")</label>
     <h4>Link nhúng</h4>
     <div class="out"><input id="embUrl" readonly><button class="act" data-copy="embUrl">Sao chép</button></div>

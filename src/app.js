@@ -22,6 +22,12 @@ let inFrame = false; try { inFrame = window.self !== window.top; } catch (e) { i
 const EMBED = params.get('embed') === '1' || (inFrame && params.get('embed') !== '0');
 if (EMBED) document.body.classList.add('is-embed');
 // Link công khai để nhúng: bản đang mở nếu là https, ngược lại dùng bản GitHub Pages
+// Nhúng trên thiết bị cảm ứng: chặn thao tác 3D cho tới khi người xem chạm, để vuốt vẫn cuộn được trang chứa
+const GATE = EMBED && coarse;
+const root = document.documentElement;
+if (GATE) root.classList.add('gated');
+// Mobile xoay ngang / màn hình thấp: bảng thông tin nằm bên phải thay vì trượt từ dưới
+const LAND = matchMedia('(orientation: landscape) and (max-height: 500px)');
 const PUBLIC_URL = location.protocol === 'https:' ? location.origin + location.pathname : 'https://jackblue-xb.github.io/medicine-kit-3d/';
 
 const canvasEl = $('#c');
@@ -523,12 +529,13 @@ function fitBox(box, pad = 1, minR = 0.06) {
   sph.theta = THREE.MathUtils.clamp(sph.theta, -0.75, 0.75);
   sph.radius = dist;
   const off = new V3().setFromSpherical(sph);
-  if (!MOBILE && panelOpen()) {
-    // chừa chỗ cho bảng thông tin bên phải: dịch tâm nhìn sang phải một chút
-    const right = new V3().crossVectors(off, camera.up).normalize().multiplyScalar(-dist * 0.12);
+  const side = !MOBILE || LAND.matches;
+  if (side && panelOpen()) {
+    // chừa chỗ cho bảng thông tin bên phải: dịch tâm nhìn sang phải
+    const right = new V3().crossVectors(off, camera.up).normalize().multiplyScalar(-dist * (MOBILE ? 0.34 : 0.12));
     c.add(right);
   }
-  if (MOBILE && panelOpen()) c.y -= dist * 0.12;
+  if (!side && panelOpen()) c.y -= dist * 0.12;
   tweenCam(c.clone().add(off), c);
 }
 
@@ -552,14 +559,17 @@ function select(n, { focus = true, fromHash = false } = {}) {
 }
 
 function activate(n) {
-  if (n.container && !n.exploded) explode(n);
+  // mở bảng thông tin trước rồi mới canh camera, để khung nhìn chừa chỗ cho bảng
+  const fresh = n.container && !n.exploded;
+  if (fresh) explode(n, { noFrame: true });
   select(n, { focus: !n.container });
+  if (fresh) frameNode(n, true);
 }
 
 function navigateTo(id, opts = {}) {
   const n = nodes[id]; if (!n) return;
   exitInspect(true);
-  if (n.container) { explode(n); select(n, { focus: false, ...opts }); }
+  if (n.container) { explode(n, { noFrame: true }); select(n, { focus: false, ...opts }); frameNode(n, true); }
   else { if (n.parent) explode(n.parent, { noFrame: true }); select(n, opts); }
 }
 
@@ -775,6 +785,10 @@ dlg.addEventListener('click', async (e) => {
 // Nút "Mở trang đầy đủ" khi đang nằm trong khung nhúng: giữ món đang xem
 function updateOpenFull() { $('#openFull').href = PUBLIC_URL + (selected ? '#' + selected.id : ''); }
 $('#openFull').addEventListener('click', updateOpenFull);
+if (GATE) {
+  $('#touchGate').addEventListener('click', () => { root.classList.remove('gated'); root.classList.add('gate-on'); });
+  $('#gateDone').addEventListener('click', () => { root.classList.remove('gate-on'); root.classList.add('gated'); });
+}
 
 $('#modeSwitch').addEventListener('click', (e) => {
   e.preventDefault();

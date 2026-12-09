@@ -40,6 +40,8 @@ Ví dụ link: `https://jackblue-xb.github.io/medicine-kit-3d/?embed=1#omron`
 | `mode=web` hoặc `mode=mobile` | Ép chế độ; bỏ trống thì trang tự nhận theo thiết bị |
 | `#<id món>` | Mở sẵn tại món đó, các lớp bên ngoài tự mở |
 
+**Chiều cao gợi ý:** 640 px nếu trang chủ yếu xem trên máy tính, 480 px nếu hay mở trên điện thoại. Trên thiết bị cảm ứng, khung nhúng hiện lớp **"Chạm để xem 3D"**. Chưa chạm thì vuốt vẫn cuộn trang chứa bình thường; chạm vào thì mới xoay được mô hình, và nút **"✓ Xong, cuộn trang"** trả lại thao tác cuộn trang.
+
 **Dán vào SharePoint:** Edit trang → **+** → web part **Embed** → dán mã nhúng → Republish. Nếu SharePoint báo không được phép nhúng, admin vào **Site settings → HTML Field Security** và thêm tên miền `jackblue-xb.github.io`.
 
 ## Hai chế độ
@@ -56,6 +58,8 @@ Trang tự nhận chế độ theo thiết bị: màn hình cảm ứng hoặc r
 | X-ray nhìn xuyên vỏ tủ, hộp | | ✔ nút X-ray, phím `X` |
 | Danh mục dạng cây + tìm kiếm | | ✔ nút Danh mục, phím `/` |
 | Tham quan tự động | ✔ | ✔ |
+
+**Điện thoại xoay ngang:** không cần ép xoay. Khi màn hình thấp (dưới 500 px, ví dụ điện thoại cầm ngang), thanh trên gộp còn 1 hàng và bảng thông tin chuyển sang cột bên phải. Khi khung dọc nhưng thấp (ví dụ iframe 480 px), trang ẩn hàng đường dẫn vì mục "Lấy ở đâu" đã hiện đường dẫn đó.
 
 **Mỗi người xem một kiểu riêng:**
 - Mỗi món có link riêng, ví dụ `…/#efferalgan`, `…/#omron`. Nút "Sao chép link món này" lấy link; người nhận mở ra sẽ thấy đúng món đó, các lớp bên ngoài tự mở sẵn.
@@ -96,4 +100,5 @@ node tools/shot.mjs out mobile       # bản mobile
 node tools/interact.mjs out          # chạm thật, kéo thả, nhấn đúp, X-ray
 node tools/brandshot.mjs out         # màn hình chờ, biển logo, font đã tải
 node tools/embedtest.mjs out         # hộp thoại mã nhúng + trang chứa iframe
+node tools/resptest.mjs out          # điện thoại dọc, ngang, iframe có lớp "Chạm để xem 3D"
 ```
