@@ -28,6 +28,20 @@ Cũng có thể mở thẳng `public/index.html` bằng trình duyệt, không c
 
 ❓ Bộ nhận diện không kèm file hoạ tiết gốc, nên `public/brand/pattern.svg` là bản vẽ phỏng theo trang 25. Có file gốc thì thay vào. Bộ cũng chưa có bản logo cho cỡ nhỏ (mục 2.5 có nhắc) nên thanh trên dùng biểu tượng X.
 
+## Nhúng vào trang khác (SharePoint, Teams, web)
+
+Bản web có nút **</> Nhúng** trên thanh công cụ. Nút này xuất **link nhúng** và **mã `<iframe>`**. Có thể chọn mở sẵn ở món đang xem, chế độ web hoặc mobile, và chiều cao khung (480, 640 hoặc 800 px).
+
+Ví dụ link: `https://jackblue-xb.github.io/medicine-kit-3d/?embed=1#omron`
+
+| Tham số | Ý nghĩa |
+|---|---|
+| `embed=1` | Giao diện gọn: ẩn thẻ logo lớn, ẩn nút nhúng, thêm nút "Mở trang đầy đủ ↗". Khi trang nằm trong iframe thì tự bật chế độ này; ghi `embed=0` để tắt |
+| `mode=web` hoặc `mode=mobile` | Ép chế độ; bỏ trống thì trang tự nhận theo thiết bị |
+| `#<id món>` | Mở sẵn tại món đó, các lớp bên ngoài tự mở |
+
+**Dán vào SharePoint:** Edit trang → **+** → web part **Embed** → dán mã nhúng → Republish. Nếu SharePoint báo không được phép nhúng, admin vào **Site settings → HTML Field Security** và thêm tên miền `jackblue-xb.github.io`.
+
 ## Hai chế độ
 
 Trang tự nhận chế độ theo thiết bị: màn hình cảm ứng hoặc rộng dưới 760 px dùng Mobile. Có thể ép bằng `?mode=web` / `?mode=mobile`, hoặc bấm link "Đổi chế độ" ở cuối màn hình.
@@ -81,4 +95,5 @@ node tools/shot.mjs out web          # chụp lần lượt các lớp (web)
 node tools/shot.mjs out mobile       # bản mobile
 node tools/interact.mjs out          # chạm thật, kéo thả, nhấn đúp, X-ray
 node tools/brandshot.mjs out         # màn hình chờ, biển logo, font đã tải
+node tools/embedtest.mjs out         # hộp thoại mã nhúng + trang chứa iframe
 ```

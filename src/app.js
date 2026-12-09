@@ -17,6 +17,12 @@ TX.Q.scale = MOBILE ? 0.6 : 1;
 TX.Q.aniso = MOBILE ? 2 : 4;
 B.LQ.seg = MOBILE ? 12 : 18;
 document.body.classList.add(MOBILE ? 'is-mobile' : 'is-web');
+// Nhúng: ?embed=1, hoặc tự nhận khi trang nằm trong iframe (SharePoint, Teams…)
+let inFrame = false; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
+const EMBED = params.get('embed') === '1' || (inFrame && params.get('embed') !== '0');
+if (EMBED) document.body.classList.add('is-embed');
+// Link công khai để nhúng: bản đang mở nếu là https, ngược lại dùng bản GitHub Pages
+const PUBLIC_URL = location.protocol === 'https:' ? location.origin + location.pathname : 'https://jackblue-xb.github.io/medicine-kit-3d/';
 
 const canvasEl = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: !MOBILE, powerPreference: 'high-performance' });
@@ -736,6 +742,40 @@ if (!MOBILE) {
     saveLayout(); toast('Đã xếp lại mọi món về vị trí trưng bày');
   });
 }
+// ================= Nhúng: xuất link & mã iframe =================
+const dlg = $('#embedDlg');
+function embedUrl() {
+  const p = new URLSearchParams();
+  if ($('#embMode').value) p.set('mode', $('#embMode').value);
+  p.set('embed', $('#embCompact').checked ? '1' : '0');
+  const start = $('#embStart').value;
+  return PUBLIC_URL + '?' + p.toString() + (start ? '#' + start : '');
+}
+function updateEmbed() {
+  const url = embedUrl();
+  $('#embUrl').value = url;
+  $('#embCode').value = `<iframe src="${url}" width="100%" height="${$('#embH').value}" style="border:0;border-radius:12px" allow="fullscreen" loading="lazy" title="Tủ y tế 3D · XBrain"></iframe>`;
+}
+function openEmbed() {
+  const sel = $('#embStart');
+  sel.length = 1;
+  if (selected) sel.add(new Option('Món đang chọn: ' + shortName(selected), selected.id, true, true));
+  $('#embDomain').textContent = new URL(PUBLIC_URL).hostname;
+  updateEmbed(); dlg.classList.add('open');
+}
+$('#btnEmbed').addEventListener('click', () => { stopTour(); openEmbed(); });
+dlg.addEventListener('change', updateEmbed);
+dlg.addEventListener('click', async (e) => {
+  if (e.target === dlg || e.target.closest('[data-close]')) { dlg.classList.remove('open'); return; }
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const el = $('#' + b.dataset.copy);
+  try { await navigator.clipboard.writeText(el.value); } catch (err) { el.select(); document.execCommand('copy'); }
+  toast(b.dataset.copy === 'embCode' ? 'Đã sao chép mã nhúng' : 'Đã sao chép link nhúng');
+});
+// Nút "Mở trang đầy đủ" khi đang nằm trong khung nhúng: giữ món đang xem
+function updateOpenFull() { $('#openFull').href = PUBLIC_URL + (selected ? '#' + selected.id : ''); }
+$('#openFull').addEventListener('click', updateOpenFull);
+
 $('#modeSwitch').addEventListener('click', (e) => {
   e.preventDefault();
   const p = new URLSearchParams(location.search); p.set('mode', MOBILE ? 'web' : 'mobile');
@@ -922,6 +962,7 @@ canvasEl.addEventListener('wheel', (e) => {
 
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Escape' && dlg.classList.contains('open')) { dlg.classList.remove('open'); return; }
   if (e.key === 'Escape') { if (insp) exitInspect(false); else if ($('#lightbox').classList.contains('open')) $('#lightbox').classList.remove('open'); else goBack(); }
   if (MOBILE) return;
   if (e.key === 'x' || e.key === 'X') setXray(!xray);
@@ -990,4 +1031,4 @@ addEventListener('hashchange', () => { const id = decodeURIComponent(location.ha
 updateButtons();
 
 // debug cho kiểm thử tự động
-window.__mk3d = { nodes, navigateTo, explode, collapseAll, enterInspect, renderer, camera, controls, info: () => renderer.info.render };
+window.__mk3d = { nodes, navigateTo, explode, collapseAll, enterInspect, openEmbed, renderer, camera, controls, info: () => renderer.info.render };

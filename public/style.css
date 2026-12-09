@@ -177,3 +177,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 1250px) { .is-web #hint { left: calc(50% + 120px); } }
 @media (max-height: 560px) { #brandCard { display: none; } .is-web #tree { bottom: 56px; } }
 @media (max-width: 1100px) { .is-web #panel { width: 330px; } .is-web .tools button { padding: 7px 9px; } }
+
+/* ---------- Nhúng (embed) ---------- */
+.embed-only { display: none !important; }
+.is-embed .embed-only { display: inline !important; }
+.is-embed .no-embed, .is-embed #brandCard { display: none !important; }
+.is-embed #tree { bottom: 56px; }
+.is-embed #hint { left: 50% !important; }
+#embedDlg { position: fixed; inset: 0; z-index: 25; display: none; place-items: center; padding: 16px; background: rgba(36, 47, 46, .45); }
+#embedDlg.open { display: grid; }
+#embedDlg .box { position: relative; width: min(620px, 100%); max-height: 92vh; overflow: auto; background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 20px 22px; border-top: 4px solid var(--orange); }
+#embedDlg h3 { margin: 0 34px 4px 0; font-family: var(--head); font-weight: 800; font-size: 18px; }
+#embedDlg h4 { margin: 14px 0 6px; font-family: var(--head); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+#embedDlg .x { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(66,84,83,.08); font-size: 18px; }
+#embedDlg .row { display: grid; grid-template-columns: 2fr 1.4fr 1fr; gap: 10px; margin-top: 12px; }
+#embedDlg label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; }
+#embedDlg select, #embedDlg input[readonly], #embedDlg textarea { font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); min-width: 0; }
+#embedDlg .chk { flex-direction: row; align-items: center; gap: 8px; margin-top: 10px; font-weight: 600; }
+#embedDlg .out { display: flex; gap: 8px; align-items: stretch; }
+#embedDlg .out > :first-child { flex: 1; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; resize: none; }
+#embedDlg details { margin-top: 14px; font-size: 13px; }
+#embedDlg summary { cursor: pointer; font-weight: 700; color: var(--teal); }
+#embedDlg ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.55; }
+#embedDlg code { background: #fff4ea; padding: 1px 6px; border-radius: 6px; }
+@media (max-width: 560px) { #embedDlg .row { grid-template-columns: 1fr; } }

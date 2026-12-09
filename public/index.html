@@ -24,6 +24,7 @@
     <button id="btnTree" class="web-only" title="Danh mục (/)">☰ Danh mục</button>
     <button id="btnXray" class="web-only" title="Nhìn xuyên vỏ (X)">X-ray</button>
     <button id="btnReset" class="web-only" title="Xếp mọi món về vị trí trưng bày">Xếp gọn</button>
+    <button id="btnEmbed" class="web-only no-embed" title="Lấy link / mã nhúng (SharePoint, Teams, web khác)">&lt;/&gt; Nhúng</button>
   </div>
 </header>
 
@@ -42,10 +43,35 @@
 <div id="hint">
   <span class="web-only">Nhấn để mở/tách · Kéo món đồ để <b>lấy ra</b> · Nhấn đúp để <b>soi kỹ</b> · Chuột phải để dời khung nhìn</span>
   <span class="mobile-only">Chạm để mở và tách từng lớp · Chạm món đồ để xem chi tiết</span>
-  <a id="modeSwitch" href="#">Đổi chế độ</a>
+  <a id="modeSwitch" class="no-embed" href="#">Đổi chế độ</a>
+  <a id="openFull" class="embed-only" href="./" target="_blank" rel="noopener">Mở trang đầy đủ ↗</a>
 </div>
 
 <div id="inspectBar"><span>Kéo để xoay · Cuộn để phóng to/thu nhỏ · Esc để thoát</span><button id="btnInspectClose">Xong</button></div>
+<div id="embedDlg" role="dialog" aria-modal="true" aria-labelledby="embedTtl">
+  <div class="box">
+    <button class="x" data-close aria-label="Đóng">×</button>
+    <h3 id="embedTtl">Nhúng tủ y tế vào trang khác</h3>
+    <p class="muted">Dán vào SharePoint (web part <b>Embed</b>), Teams (tab <b>Website</b>) hoặc bất kỳ trang web nào.</p>
+    <div class="row">
+      <label>Mở sẵn tại<select id="embStart"><option value="">Toàn bộ tủ</option></select></label>
+      <label>Chế độ<select id="embMode"><option value="">Tự nhận thiết bị</option><option value="web">Web (khám phá)</option><option value="mobile">Mobile (chỉ xem)</option></select></label>
+      <label>Chiều cao<select id="embH"><option>480</option><option selected>640</option><option>800</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="embCompact" checked> Giao diện gọn khi nhúng (ẩn thẻ logo lớn, thêm nút "Mở trang đầy đủ")</label>
+    <h4>Link nhúng</h4>
+    <div class="out"><input id="embUrl" readonly><button class="act" data-copy="embUrl">Sao chép</button></div>
+    <h4>Mã nhúng (iframe)</h4>
+    <div class="out"><textarea id="embCode" rows="3" readonly></textarea><button class="act" data-copy="embCode">Sao chép</button></div>
+    <details><summary>Cách dán vào SharePoint</summary>
+      <ol>
+        <li>Mở trang SharePoint → <b>Edit</b> → bấm <b>+</b> → chọn web part <b>Embed</b>.</li>
+        <li>Dán <b>mã nhúng</b> (hoặc link) vào ô "Website address or embed code" → <b>Republish</b>.</li>
+        <li>Nếu báo <i>"Embedding content from this website isn't allowed"</i>: admin vào <b>Site settings → HTML Field Security</b>, thêm tên miền <code id="embDomain"></code> rồi lưu.</li>
+      </ol>
+    </details>
+  </div>
+</div>
 <div id="tip"></div>
 <div id="toast"></div>
 <div id="lightbox"><img alt=""></div>
