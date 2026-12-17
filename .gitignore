@@ -1,3 +1,6 @@
 node_modules/
 *.log
 .DS_Store
+
+# Ảnh gốc văn phòng (có mặt người): chỉ dùng local, không đưa lên git
+new rsrc/

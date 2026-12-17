@@ -24,7 +24,7 @@ const screenOf = (page, id) => page.evaluate((id) => {
   await page.goto('http://localhost:5173/?mode=mobile', { waitUntil: 'networkidle0' });
   await wait(2200);
   await page.screenshot({ path: `${out}/m1_home.png` });
-  let p = await screenOf(page, 'cabinet'); p.y -= 60;
+  let p = await screenOf(page, 'cabinet'); p.y -= 4; // toàn cảnh: bấm sát tâm tủ
   await page.touchscreen.tap(p.x, p.y); await wait(2600);
   await page.screenshot({ path: `${out}/m2_tap_cabinet.png` });
   p = await screenOf(page, 'kit');
@@ -43,7 +43,7 @@ const screenOf = (page, id) => page.evaluate((id) => {
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto('http://localhost:5173/?mode=web', { waitUntil: 'networkidle0' });
   await wait(2200);
-  let p = await screenOf(page, 'cabinet'); p.y -= 80;
+  let p = await screenOf(page, 'cabinet'); p.y -= 6; // toàn cảnh văn phòng: tủ nhỏ, bấm sát tâm
   await page.mouse.click(p.x, p.y); await wait(2800);
   // kéo hộp khẩu trang ra
   p = await screenOf(page, 'masks_a');

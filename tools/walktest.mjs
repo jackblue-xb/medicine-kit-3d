@@ -1,0 +1,31 @@
+// Kiểm thử đi lại bằng phím: bật Đi dạo, giữ W rồi D, chụp màn hình. node tools/walktest.mjs <outDir>
+// Build bản đầy đủ (mọi khu) ra file tạm, không đụng public/app.min.js.
+import puppeteer from 'puppeteer-core';
+import * as esbuild from 'esbuild';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+const out = process.argv[2] || 'shots'; fs.mkdirSync(out, { recursive: true });
+const bundle = path.join(os.tmpdir(), `walktest-${process.pid}.js`);
+await esbuild.build({ entryPoints: ['src/app.js'], bundle: true, format: 'iife', outfile: bundle, loader: { '.png': 'dataurl' }, logLevel: 'error' });
+const code = fs.readFileSync(bundle);
+const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage(); const errors = [];
+page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+await page.setRequestInterception(true);
+page.on('request', (r) => (r.url().includes('app.min.js') ? r.respond({ status: 200, contentType: 'text/javascript', body: code }) : r.continue()));
+await page.setViewport({ width: 1440, height: 900 });
+await page.goto('http://localhost:5173/?mode=web', { waitUntil: 'networkidle0' });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+await wait(2500); await page.screenshot({ path: `${out}/walk_0_home.png` });
+const cam = () => page.evaluate(() => { const p = window.__mk3d.camera.position; return [p.x, p.y, p.z].map((v) => +v.toFixed(2)); });
+await page.click('#btnWalk'); await wait(1300);
+console.log('vào đi dạo:', await cam()); await page.screenshot({ path: `${out}/walk_1_eye.png` });
+await page.keyboard.down('w'); await wait(1500); await page.keyboard.up('w');
+console.log('sau W 1.5s:', await cam()); await page.screenshot({ path: `${out}/walk_2_fwd.png` });
+await page.keyboard.down('q'); await wait(900); await page.keyboard.up('q');
+await page.keyboard.down('Shift'); await page.keyboard.down('w'); await wait(4000); await page.keyboard.up('w'); await page.keyboard.up('Shift');
+console.log('sau Q + Shift+W 4s (va chạm tường):', await cam()); await page.screenshot({ path: `${out}/walk_3_wall.png` });
+await page.click('#btnWalk'); await wait(1300);
+await page.keyboard.down('a'); await wait(800); await page.keyboard.up('a');
+console.log('toàn cảnh + A:', await cam());
+console.log(errors.length ? errors.join('\n') : 'no errors');
+await browser.close(); fs.rmSync(bundle, { force: true });

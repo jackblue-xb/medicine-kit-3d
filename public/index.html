@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Tủ y tế văn phòng XBrain dựng 3D: từng món thuốc, vật tư, tác dụng và vị trí lấy.">
-<title>Tủ y tế 3D · XBrain</title>
+<meta name="description" content="Văn phòng XBrain dựng 3D: tủ y tế, tủ tường, gian bếp; từng món đồ, công dụng và vị trí lấy.">
+<title>Văn phòng XBrain 3D</title>
 <link rel="icon" type="image/png" href="brand/xbrain-x-64.png">
 <link rel="apple-touch-icon" href="brand/xbrain-x-128.png">
 <link rel="preload" href="fonts/manrope-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,12 +15,13 @@
 <canvas id="c"></canvas>
 
 <header id="top">
-  <div class="brand"><img class="mark" src="brand/xbrain-x-64.png" alt="XBrain" width="28" height="28"><span class="ttl"><b>Tủ y tế 3D</b><small>Văn phòng XBrain</small></span></div>
+  <div class="brand"><img class="mark" src="brand/xbrain-x-64.png" alt="XBrain" width="28" height="28"><span class="ttl"><b>Văn phòng 3D</b><small>XBrain · tủ y tế, tủ đồ, bếp</small></span></div>
   <nav id="crumbs"></nav>
   <div class="tools">
     <button id="btnBack" title="Quay lại (Esc)">◀ Quay lại</button>
     <button id="btnHome" title="Thu gọn tất cả (H)">⟲ Thu gọn</button>
     <button id="btnTour" title="Tự động giới thiệu">▶ Tham quan</button>
+    <button id="btnWalk" class="web-only" title="Đi dạo trong văn phòng bằng phím W A S D">👣 Đi dạo</button>
     <button id="btnTree" class="web-only" title="Danh mục (/)">☰ Danh mục</button>
     <button id="btnXray" class="web-only" title="Nhìn xuyên vỏ (X)">X-ray</button>
     <button id="btnReset" class="web-only" title="Xếp mọi món về vị trí trưng bày">Xếp gọn</button>
@@ -43,7 +44,7 @@
 <button id="gateDone">✓ Xong, cuộn trang</button>
 
 <div id="hint">
-  <span class="web-only">Nhấn để mở/tách · Kéo món đồ để <b>lấy ra</b> · Nhấn đúp để <b>soi kỹ</b> · Chuột phải để dời khung nhìn</span>
+  <span class="web-only">Nhấn để mở/tách · <b>WASD</b> để đi · Kéo món đồ để <b>lấy ra</b> · Nhấn đúp để <b>soi kỹ</b></span>
   <span class="mobile-only">Chạm để mở và tách từng lớp · Chạm món đồ để xem chi tiết</span>
   <a id="modeSwitch" class="no-embed" href="#">Đổi chế độ</a>
   <a id="openFull" class="embed-only" href="./" target="_blank" rel="noopener">Mở trang đầy đủ ↗</a>
@@ -53,10 +54,10 @@
 <div id="embedDlg" role="dialog" aria-modal="true" aria-labelledby="embedTtl">
   <div class="box">
     <button class="x" data-close aria-label="Đóng">×</button>
-    <h3 id="embedTtl">Nhúng tủ y tế vào trang khác</h3>
+    <h3 id="embedTtl">Nhúng văn phòng 3D vào trang khác</h3>
     <p class="muted">Dán vào SharePoint (web part <b>Embed</b>), Teams (tab <b>Website</b>) hoặc bất kỳ trang web nào.</p>
     <div class="row">
-      <label>Mở sẵn tại<select id="embStart"><option value="">Toàn bộ tủ</option></select></label>
+      <label>Mở sẵn tại<select id="embStart"><option value="">Toàn cảnh văn phòng</option></select></label>
       <label>Chế độ<select id="embMode"><option value="">Tự nhận thiết bị</option><option value="web">Web (khám phá)</option><option value="mobile">Mobile (chỉ xem)</option></select></label>
       <label>Chiều cao<select id="embH"><option value="480">480 px · điện thoại</option><option value="640" selected>640 px · máy tính</option><option value="800">800 px · trang riêng</option></select></label>
     </div>
@@ -79,7 +80,7 @@
 <div id="toast"></div>
 <div id="lightbox"><img alt=""></div>
 <div id="brandCard" class="web-only"><img src="brand/xbrain-logo-480.png" alt="XBrain" width="200" height="59"></div>
-<div id="loader"><img class="logo" src="brand/xbrain-logo-480.png" alt="XBrain" width="220" height="65"><div class="spin"></div><p>Đang dựng tủ y tế…</p></div>
+<div id="loader"><img class="logo" src="brand/xbrain-logo-480.png" alt="XBrain" width="220" height="65"><div class="spin"></div><p>Đang dựng văn phòng…</p></div>
 
 <script src="app.min.js" defer></script>
 </body>

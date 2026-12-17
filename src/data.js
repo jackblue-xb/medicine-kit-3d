@@ -9,6 +9,15 @@ export const CATS = {
   antiseptic: { label: 'Sát khuẩn', color: '#2a8fd6' },
   supply: { label: 'Vật tư y tế', color: '#3aa17e' },
   device: { label: 'Dụng cụ', color: '#5b6bd6' },
+  // Văn phòng XBrain (src/zones)
+  furniture: { label: 'Nội thất', color: '#a07850' },
+  appliance: { label: 'Thiết bị bếp', color: '#c0392b' },
+  network: { label: 'Thiết bị mạng & IT', color: '#007BC1' },
+  stationery: { label: 'Văn phòng phẩm', color: '#25AC9D' },
+  brand: { label: 'Quà tặng & brand', color: '#F97C00' },
+  book: { label: 'Sách', color: '#85439A' },
+  award: { label: 'Kỷ niệm chương', color: '#F6AF2F' },
+  apparel: { label: 'Đồng phục & túi', color: '#24338A' },
   other: { label: 'Khác', color: '#888' },
 };
 
@@ -302,4 +311,4 @@ export const INFO = {
   hhdn_tab: { name: 'Viên Hoạt Huyết Dưỡng Não (1 viên)', cat: 'medicine', effect: 'Viên bao phim màu đen: cao Đinh lăng 120 mg, cao Bạch quả 5 mg.', where: 'Lấy từ vỉ Hoạt Huyết Dưỡng Não.', photos: ['21'] },
 };
 
-export const TOUR = ['cabinet', 'saline_a', 'kit', 'cxh', 'hhdn', 'gauze', 'tray', 'efferalgan', 'decolgen', 'omron', 'vitc'];
+export const TOUR = ['cabinet', 'saline_a', 'kit', 'omron', 'k1', 'k1_router', 'k2_niche', 'k3', 'k3_gift_bottle', 'k4', 'k4_pen_cup', 'k5_mice', 'k6_s3', 'k6_niche', 'pantry', 'pt_counter', 'tv_corner'];

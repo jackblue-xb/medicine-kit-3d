@@ -4,6 +4,10 @@ import { INFO, CATS, TOUR } from './data.js';
 import * as TX from './textures.js';
 import * as B from './models.js';
 import LOGO_URL from '../public/brand/xbrain-logo-480.png';
+import { ZONES } from './zones/index.js';
+import { buildShell } from './zones/shell.js';
+import { wallColumn } from './zones/kit.js';
+import { ROOM, PANTRY, VIEW } from './zones/layout.js';
 
 const { Vector3: V3, Quaternion: Q4, Euler, Box3 } = THREE;
 const $ = (s) => document.querySelector(s);
@@ -44,16 +48,18 @@ if (SHADOWS) {
 const scene = new THREE.Scene();
 // Nền trung tính theo Brand Guideline XBrain mục 3.1 (trắng / xám #D3D1CF)
 scene.background = new THREE.Color(0xeceae7);
-scene.fog = new THREE.Fog(0xeceae7, 6, 13);
-const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 30);
-const HOME_CAM = { pos: new V3(1.75, 1.75, 2.95), target: new V3(0, 0.62, 0.1) };
-camera.position.set(3.4, 2.6, 4.6);
+scene.fog = new THREE.Fog(0xeceae7, 30, 70);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 90);
+// Toàn cảnh văn phòng nhìn từ phía vách kính, trên cao (tường kiểu nhà búp bê nên nhìn xuyên được)
+const HOME_CAM = { pos: new V3(5.6, 15, 19.5), target: new V3(3, 0, -0.2) };
+const CAB_CAM = { pos: new V3(1.75, 1.75, 2.95), target: new V3(0, 0.62, 0.1) };
+camera.position.set(8, 18, 24);
 
 const controls = new OrbitControls(camera, canvasEl);
 controls.enableDamping = true;
 controls.dampingFactor = 0.09;
 controls.minDistance = 0.12;
-controls.maxDistance = 6;
+controls.maxDistance = 32;
 controls.maxPolarAngle = Math.PI * 0.495;
 controls.target.copy(HOME_CAM.target);
 controls.zoomToCursor = !MOBILE;
@@ -71,7 +77,6 @@ if (SHADOWS) {
   sun.shadow.normalBias = 0.015;
 }
 
-scene.add(B.floor(TX.carpetTex()));
 if (!SHADOWS) {
   const blobGeo = new THREE.PlaneGeometry(1.7, 0.95); blobGeo.rotateX(-Math.PI / 2);
   const blobM = new THREE.Mesh(blobGeo, new THREE.MeshBasicMaterial({ map: TX.shadowBlobTex(), transparent: true, depthWrite: false }));
@@ -291,16 +296,16 @@ maskBox('masks_b', TX.FACES.masksB, 0x8fd3f0, [0.08, SH, 0.06], [0.3, PL, 0.86])
 // --- Hộp thuốc (dựng con trước rồi mới đặt hộp) ---
 const kitObj = new THREE.Group();
 kitObj.add(B.kitBody());
-const kit = node('kit', kitObj, 'cabinet', { container: true });
+const kit = node('kit', kitObj, 'cabinet', { container: true, xray: true });
 
-const lid = node('kit_lid', B.kitLid(), 'kit');
+const lid = node('kit_lid', B.kitLid(), 'kit', { xray: true });
 place(lid, [0, 0, 0], null, true);
 lid.exp = pose(lid, [0, 0.24, -0.08, 0.6, 0, 0]);
 
 // Khay trên
 const trayObj = new THREE.Group();
 trayObj.add(B.trayBody());
-const tray = node('tray', trayObj, 'kit', { container: true });
+const tray = node('tray', trayObj, 'kit', { container: true, xray: true });
 
 const eff = node('efferalgan', new THREE.Group(), 'tray', { container: true });
 for (let i = 0; i < 3; i++) {
@@ -374,6 +379,28 @@ for (const x of [-0.075, 0, 0.075]) for (const z of [-0.0375, 0.0375]) { sbOffs.
 clusterNode('saline_b', 'salineB', sbOffs, sbSpread, [0.4, FL, 0], [0.45, PL, 0.56], [0.55, 0.3, 0.7, 0.42, 0.62, 0.25]);
 
 place(node('papers', B.printedBox([0.21, 0.006, 0.28], TX.FACES.papers, '#fafafa', 192), 'cabinet'), [0.4, SH, 0.04, 0, 0.05, 0], [0.76, PL, 1.12]);
+
+// ================= Văn phòng: vỏ + các khu (src/zones) =================
+// Nút gốc của 1 khu: đặt obj vào thế giới ở vị trí hiện có của obj
+function zoneRoot(id, obj, opts = {}) {
+  world.add(obj);
+  const n = node(id, obj, null, { container: true, ...opts });
+  n.home = { pos: obj.position.clone(), quat: obj.quaternion.clone() }; n.exp = n.home; n.scale0 = obj.scale.clone();
+  return n;
+}
+cab.xray = true;
+const ctx = {
+  THREE, B, TX, INFO, CATS, nodes, scene, node, place, placeRaw, inner, zoneRoot, brandSign, BRAND, HEAD, MOBILE, P2,
+  tweenRotY: (o, a, d) => tweenRotY(o, a, d), dirty: () => dirty(),
+  wallColumn: (id, name) => wallColumn(ctx, id, name),
+};
+const shell = buildShell(ctx);
+for (const z of ZONES) Object.assign(INFO, z.INFO || {});
+for (const z of ZONES) {
+  try { z.build(ctx); } catch (e) { console.error('Lỗi dựng khu', e); }
+}
+for (const n of Object.values(nodes)) if (n.afterBuild) n.afterBuild();
+for (const [id, th] of Object.entries(VIEW)) if (nodes[id]) nodes[id].viewTheta = th;
 
 // --- Vật liệu riêng cho từng node (để tô sáng / x-ray độc lập) ---
 function ownMeshes(n, fn) {
@@ -512,21 +539,24 @@ function finalBox(n, asExploded) {
 
 function frameNode(n, asExploded, pad) {
   const box = finalBox(n, asExploded);
-  if (asExploded) fitBox(box, pad || 1.18, 0.17);
-  else fitBox(box, pad || 1.6, 0.13);
+  const th = chainOf(n).reverse().find((x) => x.viewTheta !== undefined);
+  if (asExploded) fitBox(box, pad || 1.18, 0.17, th && th.viewTheta);
+  else fitBox(box, pad || 1.6, 0.13, th && th.viewTheta);
 }
 
-function fitBox(box, pad = 1, minR = 0.06) {
+function fitBox(box, pad = 1, minR = 0.06, theta0 = 0) {
   const c = box.getCenter(new V3()), s = box.getSize(new V3());
   const r = Math.max(minR, Math.sqrt(s.x * s.x + s.y * s.y * 0.6 + s.z * s.z) * 0.5 * pad);
   const vf = THREE.MathUtils.degToRad(camera.fov);
   const hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
   const fit = Math.min(vf, hf);
   let dist = r / Math.sin(fit / 2) * (MOBILE ? 1.0 : 0.92);
-  dist = THREE.MathUtils.clamp(dist, 0.22, 5.5);
+  dist = THREE.MathUtils.clamp(dist, 0.22, 24);
   const sph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
   sph.phi = THREE.MathUtils.clamp(sph.phi, 0.55, 1.15);
-  sph.theta = THREE.MathUtils.clamp(sph.theta, -0.75, 0.75);
+  // góc ngang quanh hướng ưu tiên (mặc định nhìn từ phía vách kính +z)
+  let dth = Math.atan2(Math.sin(sph.theta - theta0), Math.cos(sph.theta - theta0));
+  sph.theta = theta0 + THREE.MathUtils.clamp(dth, -0.75, 0.75);
   sph.radius = dist;
   const off = new V3().setFromSpherical(sph);
   const side = !MOBILE || LAND.matches;
@@ -558,7 +588,9 @@ function select(n, { focus = true, fromHash = false } = {}) {
   markTree(n.id);
 }
 
+const MED_CATS = ['medicine', 'supplement', 'antiseptic', 'supply', 'device'];
 function activate(n) {
+  if (walkMode) setWalk(false);
   // mở bảng thông tin trước rồi mới canh camera, để khung nhìn chừa chỗ cho bảng
   const fresh = n.container && !n.exploded;
   if (fresh) explode(n, { noFrame: true });
@@ -583,7 +615,7 @@ function goBack() {
 
 function collapseAll() {
   exitInspect(true);
-  collapse(cab);
+  for (const r of Object.values(nodes)) if (!r.parent && r.exploded) collapse(r, { noFrame: true });
   if (selected) highlight(selected, false);
   selected = null;
   closePanel();
@@ -608,7 +640,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 function renderPanel(n) {
   const I = n.info, cat = CATS[I.cat] || CATS.other;
   const sec = (title, body, cls = '') => (body ? `<section class="${cls}"><h4>${title}</h4><p>${esc(body)}</p></section>` : '');
-  const photos = (I.photos || []).map((p) => `<img loading="lazy" src="photos/${p}.webp" alt="ảnh ${p}" data-full="photos/${p}.webp"><span>${p}.jpeg</span>`)
+  const photos = (I.photos || []).map((p) => `<img loading="lazy" src="photos/${p}.webp" alt="ảnh ${p}" data-full="photos/${p}.webp"><span>${/^n\d+$/.test(p) ? 'ảnh ' + p.slice(1) : p + '.jpeg'}</span>`)
     .map((h) => `<figure>${h}</figure>`).join('');
   const kids = n.children.filter((c) => !c.static);
   const kidsHtml = kids.length ? `<section><h4>${n.container ? 'Bên trong có' : 'Gồm'}</h4><div class="chips">${kids.map((c) => `<button class="chip" data-go="${c.id}"><i style="background:${(CATS[c.info.cat] || CATS.other).color}"></i>${esc(shortName(c))}</button>`).join('')}</div></section>` : '';
@@ -632,8 +664,8 @@ function renderPanel(n) {
       ${sec('⚠️ Lưu ý', I.warn, 'warn')}
       ${sec('Số lượng', I.qty)}
       ${kidsHtml}
-      ${photos ? `<section><h4>Ảnh gốc (thư mục medicine-kit)</h4><div class="photos">${photos}</div></section>` : ''}
-      <p class="disc">Thông tin được đọc từ nhãn trong ảnh, kèm kiến thức phổ thông, chỉ để tham khảo. Trước khi dùng thuốc, đọc hướng dẫn sử dụng hoặc hỏi dược sĩ, bác sĩ.</p>
+      ${photos ? `<section><h4>Ảnh gốc</h4><div class="photos">${photos}</div></section>` : ''}
+      <p class="disc">${MED_CATS.includes(I.cat) ? 'Thông tin được đọc từ nhãn trong ảnh, kèm kiến thức phổ thông, chỉ để tham khảo. Trước khi dùng thuốc, đọc hướng dẫn sử dụng hoặc hỏi dược sĩ, bác sĩ.' : 'Thông tin đọc từ ảnh chụp văn phòng; vị trí và kích thước là ước lượng.'}</p>
     </div>
     <div class="actions">${actions}</div>`;
   panel.classList.add('open');
@@ -662,7 +694,7 @@ $('#lightbox').addEventListener('click', () => $('#lightbox').classList.remove('
 
 function renderCrumbs(n) {
   const el = $('#crumbs');
-  if (!n) { el.innerHTML = '<span class="muted">Chạm vào tủ để mở</span>'; return; }
+  if (!n) { el.innerHTML = '<span class="muted">Chạm vào tủ, bếp… để mở · WASD để đi</span>'; return; }
   el.innerHTML = chainOf(n).map((x) => `<button data-go="${x.id}">${esc(shortName(x))}</button>`).join('<b>›</b>');
 }
 $('#crumbs').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { stopTour(); navigateTo(b.dataset.go); } });
@@ -683,7 +715,8 @@ function buildTree() {
     const c = CATS[n.info.cat] || CATS.other;
     return `<li><button data-go="${n.id}" data-name="${esc((n.info.name + ' ' + (n.info.effect || '')).toLowerCase())}" style="--d:${depth}"><i style="background:${c.color}"></i>${esc(shortName(n))}${n.info.unsure ? ' <em>❓</em>' : ''}</button>${kids.length ? `<ul>${kids.map((k) => ul(k, depth + 1)).join('')}</ul>` : ''}</li>`;
   };
-  $('#treeList').innerHTML = `<ul>${ul(cab, 0)}</ul>`;
+  const roots = Object.values(nodes).filter((n) => !n.parent);
+  $('#treeList').innerHTML = `<ul>${roots.map((r) => ul(r, 0)).join('')}</ul>`;
 }
 function markTree(id) {
   document.querySelectorAll('#treeList button.on').forEach((b) => b.classList.remove('on'));
@@ -701,8 +734,8 @@ const edgeMat = new THREE.LineBasicMaterial({ color: 0x425453, transparent: true
 function setXray(on) {
   xray = on;
   // Giữ lại vách sau, đáy, kệ (đặc) + viền khung -> vẫn nhận ra hình tủ / hộp
-  for (const id of ['cabinet', 'kit', 'kit_lid', 'tray']) {
-    ownMeshes(nodes[id], (m) => {
+  for (const xn of Object.values(nodes).filter((x) => x.xray)) {
+    ownMeshes(xn, (m) => {
       if (m.userData.xkeep) return;
       for (const mt of Array.isArray(m.material) ? m.material : [m.material]) {
         const b = mt.userData.base;
@@ -764,7 +797,7 @@ function embedUrl() {
 function updateEmbed() {
   const url = embedUrl();
   $('#embUrl').value = url;
-  $('#embCode').value = `<iframe src="${url}" width="100%" height="${$('#embH').value}" style="border:0;border-radius:12px" allow="fullscreen" loading="lazy" title="Tủ y tế 3D · XBrain"></iframe>`;
+  $('#embCode').value = `<iframe src="${url}" width="100%" height="${$('#embH').value}" style="border:0;border-radius:12px" allow="fullscreen" loading="lazy" title="Văn phòng XBrain 3D"></iframe>`;
 }
 function openEmbed() {
   const sel = $('#embStart');
@@ -862,7 +895,7 @@ function pick(ev) {
   }
   return null;
 }
-const movable = (n) => !MOBILE && n.parent && n.parent.exploded && !n.static;
+const movable = (n) => !MOBILE && n.parent && n.parent.exploded && !n.static && !n.fixed;
 
 let down = null, drag = null, lastTap = { t: 0, id: null };
 canvasEl.addEventListener('pointerdown', (ev) => {
@@ -987,6 +1020,78 @@ addEventListener('keydown', (e) => {
 // ================= Vòng lặp: chỉ vẽ khi có thay đổi =================
 controls.addEventListener('change', dirty);
 let lastFrame = 0; const samples = [];
+
+// ================= Di chuyển bằng phím (WASD / mũi tên) + chế độ Đi dạo =================
+// W/S tiến lùi, A/D sang ngang, Q/E xoay, Shift đi nhanh. Đi dạo: camera ngang tầm mắt 1.6 m, có va chạm tường đơn giản.
+const keys = new Set();
+const MOVE_KEYS = ['w', 'a', 's', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'];
+addEventListener('keydown', (e) => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (!MOVE_KEYS.includes(k)) return;
+  if (k.startsWith('arrow')) e.preventDefault();
+  if (k !== 'shift') stopTour();
+  keys.add(k); dirty();
+});
+addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => keys.clear());
+// Vùng đi được: phòng chính, lối đi, gian bếp
+const AREAS = [
+  [ROOM.x0 + 0.35, ROOM.x1 - 0.2, ROOM.z0 + 0.75, ROOM.z1 - 0.35],
+  [ROOM.x1 - 0.4, PANTRY.x0 + 0.4, 1.1, 2.5],
+  [PANTRY.x0 + 0.3, PANTRY.x1 - 0.35, PANTRY.z0 + 0.7, PANTRY.z1 - 0.35],
+];
+const inArea = (p) => AREAS.some(([x0, x1, z0, z1]) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1);
+let walkMode = false;
+const UP = new V3(0, 1, 0);
+function walkStep(dt) {
+  if (!keys.size || insp || drag) return false;
+  const has = (...k) => k.some((x) => keys.has(x));
+  const f = has('w', 'arrowup') - has('s', 'arrowdown');
+  const r = has('d', 'arrowright') - has('a', 'arrowleft');
+  const turn = has('q') - has('e');
+  if (!f && !r && !turn) return false;
+  kill(camTw); camTw = null;
+  const dist = camera.position.distanceTo(controls.target);
+  const sp = (has('shift') ? 2.6 : 1) * dt * (walkMode ? 1.8 : Math.max(1.5, dist * 0.6));
+  const fwd = new V3().subVectors(controls.target, camera.position); fwd.y = 0; fwd.normalize();
+  const right = new V3().crossVectors(fwd, UP).normalize();
+  const mv = fwd.multiplyScalar(f * sp).add(right.multiplyScalar(r * sp));
+  if (walkMode) {
+    const nx = camera.position.clone().add(new V3(mv.x, 0, 0)); if (!inArea(nx)) mv.x = 0;
+    const nz = camera.position.clone().add(new V3(mv.x, 0, mv.z)); if (!inArea(nz)) mv.z = 0;
+  }
+  camera.position.add(mv); controls.target.add(mv);
+  if (turn) {
+    const a = turn * 1.7 * dt;
+    if (walkMode) { const d = new V3().subVectors(controls.target, camera.position).applyAxisAngle(UP, a); controls.target.copy(camera.position).add(d); }
+    else { const o = new V3().subVectors(camera.position, controls.target).applyAxisAngle(UP, a); camera.position.copy(controls.target).add(o); }
+  }
+  return true;
+}
+function setWalk(on) {
+  if (on === walkMode) return;
+  walkMode = on;
+  document.body.classList.toggle('walking', on);
+  $('#btnWalk').classList.toggle('on', on);
+  controls.enableZoom = !on; controls.enablePan = !on;
+  controls.minDistance = on ? 0.3 : 0.12;
+  controls.maxPolarAngle = on ? Math.PI * 0.8 : Math.PI * 0.495;
+  if (on) {
+    stopTour();
+    // đứng tại điểm nhìn hiện tại (nếu ngoài phòng thì ra giữa lối đi trước dãy tủ), hướng nhìn giữ nguyên
+    const p = controls.target.clone(); p.y = 1.6;
+    if (!inArea(p)) p.set(-3, 1.6, -2.6);
+    const fwd = new V3().subVectors(controls.target, camera.position); fwd.y = 0;
+    if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1);
+    fwd.normalize();
+    tweenCam(p, p.clone().add(fwd.multiplyScalar(0.6)), 900);
+    toast('Đi dạo: W/A/S/D hoặc phím mũi tên để đi · Q/E xoay · kéo chuột để nhìn quanh · Shift đi nhanh');
+  } else {
+    tweenCam(HOME_CAM.pos, HOME_CAM.target, 1100);
+  }
+}
+$('#btnWalk').addEventListener('click', () => setWalk(!walkMode));
 function loop(now) {
   requestAnimationFrame(loop);
   let moving = false;
@@ -998,10 +1103,12 @@ function loop(now) {
     if (k >= 1) { tweens.splice(i, 1); if (t.done) t.done(); }
     moving = true;
   }
-  const camMoved = controls.update();
+  const walked = walkStep(Math.min(0.1, (now - (loop.t || now)) / 1000)); loop.t = now;
+  const camMoved = controls.update() || walked;
   if (moving || camMoved || needs || drag) {
     if (SHADOWS && (moving || drag || needs)) renderer.shadowMap.needsUpdate = true;
     needs = false;
+    shell.userData.update(camera.position);
     renderer.render(scene, camera);
     // Tự hạ độ phân giải nếu máy yếu (đo khi đang chuyển động liên tục)
     if (lastFrame && now - lastFrame < 120) {

@@ -1,4 +1,4 @@
-# Tủ y tế 3D
+# Văn phòng XBrain 3D (gồm tủ y tế)
 
 Website xem 3D tủ y tế văn phòng, dựng lại từ ảnh và video trong `C:\Users\T14S\Downloads\medicine-kit`. Mô hình giữ đúng thứ tự lồng nhau: **Tủ → khoang / tầng → hộp thuốc Inochi → khay trên → từng món → từng gói / viên / chiếc bên trong** (ví dụ hộp khẩu trang → từng chiếc → 4 lớp; vỉ thuốc → viên lẻ; cụm chai → từng chai tách ra). Mỗi món có thông tin: tác dụng, thành phần, cách dùng, lưu ý, vị trí lấy ở đâu và ảnh gốc.
 
@@ -11,6 +11,23 @@ npm run serve        # mở http://localhost:5173
 ```
 
 Cũng có thể mở thẳng `public/index.html` bằng trình duyệt, không cần server. Muốn đưa lên mạng thì upload nguyên thư mục `public/` lên bất kỳ static host nào (Netlify, Vercel, GitHub Pages, S3…).
+
+## Văn phòng (bản mở rộng)
+
+Dựng từ 151 ảnh trong `new rsrc/`. Thư mục này chỉ để trên máy, đã đưa vào `.gitignore` vì có ảnh chụp mặt người. Danh sách số thứ tự ảnh ứng với tên file nằm trong `tools/photo_index_new.tsv`. Theo yêu cầu, **không dựng bàn, laptop và con người**; vị trí 5 dãy bàn chỉ được kẻ mờ trên sàn. Tủ y tế đặt ở đầu dãy bàn thứ 3 (chính giữa).
+
+| Khu | File | Nội dung |
+|---|---|---|
+| Vỏ văn phòng | `src/zones/shell.js` | Sàn thảm, tường kiểu nhà búp bê (nhìn từ ngoài thấy được bên trong), trần đen có ống đỏ, vách kính có rèm, cột, quạt, cửa gỗ, lối đi |
+| Gian bếp + góc TV | `src/zones/pantry.js` | Tủ bếp cam và gỗ, tủ lạnh, cây nước, lò vi sóng, bàn ăn, ghế cửa kính, TV chân di động |
+| Tủ tường cột 1–3 | `src/zones/wc_k123.js` | Thiết bị mạng và cáp, giấy A4, sách (hốc), quà tặng và brand Xbrain |
+| Tủ tường cột 4 | `src/zones/wc_k4.js` | Văn phòng phẩm, bình nước Xbrain, ổ cắm |
+| Tủ tường cột 5–6 | `src/zones/wc_k56.js` | Túi laptop, chuột, pin, áo đồng phục, thiết bị mạng nhỏ, kỷ niệm chương (hốc) |
+
+- Bố cục và kích thước là **ước lượng theo ảnh ❓**, chưa đo thực tế. Toạ độ chung nằm trong `src/zones/layout.js`; muốn sửa vị trí phòng hoặc tủ thì sửa ở đây.
+- Thiết bị mạng chỉ ghi loại chung, không ghi model. Ảnh có mặt người hoặc giấy tờ không đưa lên web.
+- **Đi lại:** W/A/S/D hoặc phím mũi tên để đi, Q/E để xoay, giữ Shift để đi nhanh. Nút **👣 Đi dạo** đưa camera xuống tầm mắt 1,6 m, có chặn va chạm tường.
+- Thêm khu mới: tạo `src/zones/<khu>.js` theo `tools/ZONE_BRIEF.md`, khai báo trong `src/zones/index.js`, rồi kiểm thử riêng bằng `node tools/zoneshot.mjs <khu> <outDir> <id,...>`.
 
 ## Nhận diện XBrain
 
@@ -101,4 +118,6 @@ node tools/interact.mjs out          # chạm thật, kéo thả, nhấn đúp, 
 node tools/brandshot.mjs out         # màn hình chờ, biển logo, font đã tải
 node tools/embedtest.mjs out         # hộp thoại mã nhúng + trang chứa iframe
 node tools/resptest.mjs out          # điện thoại dọc, ngang, iframe có lớp "Chạm để xem 3D"
+node tools/walktest.mjs out          # đi dạo bằng phím WASD, va chạm tường
+node tools/zoneshot.mjs <khu> out <id,...>  # kiểm thử riêng 1 khu
 ```
