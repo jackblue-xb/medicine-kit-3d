@@ -14,11 +14,12 @@ Cũng có thể mở thẳng `public/index.html` bằng trình duyệt, không c
 
 ## Văn phòng (bản mở rộng)
 
-Dựng từ 151 ảnh trong `new rsrc/`. Thư mục này chỉ để trên máy, đã đưa vào `.gitignore` vì có ảnh chụp mặt người. Danh sách số thứ tự ảnh ứng với tên file nằm trong `tools/photo_index_new.tsv`. Theo yêu cầu, **không dựng bàn, laptop và con người**; vị trí 5 dãy bàn chỉ được kẻ mờ trên sàn. Tủ y tế đặt ở đầu dãy bàn thứ 3 (chính giữa).
+Dựng từ 151 ảnh trong `new rsrc/`. Thư mục này chỉ để trên máy, đã đưa vào `.gitignore` vì có ảnh chụp mặt người. Danh sách số thứ tự ảnh ứng với tên file nằm trong `tools/photo_index_new.tsv`. Phòng chính là hình chữ nhật đứng (rộng ~16 m dọc tường tủ, sâu ~20 m ra vách kính nhìn sông Hàn, hướng cầu Thuận Phước). Có 5 dãy bàn nằm ngang song song vách kính, mỗi dãy 10 chỗ ngồi đối diện; tủ y tế đứng ở đầu dãy 3 (chính giữa). Gian bếp là gian mở sau tường tủ, sát phòng họp (cửa gỗ); TV ở góc vách kính cạnh cột. **Không dựng laptop, màn hình và con người.** Kích thước là ước lượng theo ảnh và video, chưa đo.
 
 | Khu | File | Nội dung |
 |---|---|---|
-| Vỏ văn phòng | `src/zones/shell.js` | Sàn thảm, tường kiểu nhà búp bê (nhìn từ ngoài thấy được bên trong), trần đen có ống đỏ, vách kính có rèm, cột, quạt, cửa gỗ, lối đi |
+| Vỏ văn phòng | `src/zones/shell.js` | Sàn thảm, tường kiểu nhà búp bê (nhìn từ ngoài thấy được bên trong), trần đen có ống đỏ, vách kính có rèm, cột, quạt, cửa gỗ phòng họp, gian bếp mở, nền cảnh sông và cầu (vẽ minh hoạ) ngoài cửa kính |
+| Khu bàn làm việc | `src/zones/desks.js` | 5 dãy × 10 bàn mặt gỗ khung trắng, ghế xoay đen, vách thấp, chậu cây (InstancedMesh) |
 | Gian bếp + góc TV | `src/zones/pantry.js` | Tủ bếp cam và gỗ, tủ lạnh, cây nước, lò vi sóng, bàn ăn, ghế cửa kính, TV chân di động |
 | Tủ tường cột 1–3 | `src/zones/wc_k123.js` | Thiết bị mạng và cáp, giấy A4, sách (hốc), quà tặng và brand Xbrain |
 | Tủ tường cột 4 | `src/zones/wc_k4.js` | Văn phòng phẩm, bình nước Xbrain, ổ cắm |

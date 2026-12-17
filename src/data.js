@@ -311,4 +311,4 @@ export const INFO = {
   hhdn_tab: { name: 'Viên Hoạt Huyết Dưỡng Não (1 viên)', cat: 'medicine', effect: 'Viên bao phim màu đen: cao Đinh lăng 120 mg, cao Bạch quả 5 mg.', where: 'Lấy từ vỉ Hoạt Huyết Dưỡng Não.', photos: ['21'] },
 };
 
-export const TOUR = ['cabinet', 'saline_a', 'kit', 'omron', 'k1', 'k1_router', 'k2_niche', 'k3', 'k3_gift_bottle', 'k4', 'k4_pen_cup', 'k5_mice', 'k6_s3', 'k6_niche', 'pantry', 'pt_counter', 'tv_corner'];
+export const TOUR = ['cabinet', 'saline_a', 'kit', 'omron', 'k1', 'k1_router', 'k2_niche', 'k3', 'k3_gift_bottle', 'k4', 'k4_pen_cup', 'k5_mice', 'k6_s3', 'k6_niche', 'pantry', 'pt_counter', 'desk_r3', 'tv_corner'];

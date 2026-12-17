@@ -1,11 +1,11 @@
 // Khu pantry (gian bếp) + góc TV.
 // Nguồn ảnh: new rsrc 013, 015, 016, 018, 019 (đăng được); 014, 017, 020 chỉ tham khảo bố cục (KHÔNG đăng).
-// Bố cục trong gian là ƯỚC LƯỢNG theo ảnh (❓ chưa đo thực tế): dãy tủ bếp chạy dọc tường sau (z0); đầu dãy phía vách lam
+// Gian bếp là gian mở sau tường tủ, sát phòng họp (theo khoanh vùng của văn phòng). Bố cục trong gian là ƯỚC LƯỢNG theo ảnh (❓ chưa đo thực tế): dãy tủ bếp chạy dọc tường sau (z0); đầu dãy phía vách lam
 // là bình chữa cháy rồi cây nước (ảnh 017), cuối dãy là tủ lạnh trong hốc cam (ảnh 019); ghế băng tựa vách kính (018). Bàn ăn gỗ (016) tựa tường cạnh lối vào, máy hút bụi ở góc kính (018).
 import { PANTRY, TV_CORNER } from './layout.js';
 
 export const INFO = {
-  pantry: { name: 'Gian bếp (pantry)', cat: 'other', effect: 'Gian bếp chung của văn phòng: pha đồ uống, hâm nóng đồ ăn, ăn trưa và nghỉ ngắn bên cửa kính.', usage: 'Dùng xong lau mặt đá, rửa và úp ly lên khay. Bố cục 3D là ước lượng theo ảnh, chưa đo thực tế.', where: 'Gian riêng cạnh lối đi, vào qua cửa trống bên cạnh vách lam gỗ.', photos: ['n019', 'n018', 'n016'], unsure: true },
+  pantry: { name: 'Gian bếp (pantry)', cat: 'other', effect: 'Gian bếp chung của văn phòng: pha đồ uống, hâm nóng đồ ăn, ăn trưa và nghỉ ngắn bên cửa kính.', usage: 'Dùng xong lau mặt đá, rửa và úp ly lên khay. Bố cục 3D là ước lượng theo ảnh, chưa đo thực tế.', where: 'Gian mở lùi vào sau dãy tủ âm tường, sát vách phòng họp (bên trái cửa gỗ khi đứng trong phòng nhìn vào tủ). Đi thẳng vào, không có cửa.', photos: ['n019', 'n018', 'n016'], unsure: true },
   pt_lower: { name: 'Dãy tủ bếp dưới (gỗ sáng)', cat: 'furniture', effect: 'Tủ bếp dưới màu gỗ sáng, đầu dãy có 3 ngăn kéo, phần còn lại là 4 cánh mở. Ảnh không thấy bên trong nên chưa biết tủ đựng gì (❓), mô hình để trống.', usage: 'Bấm "Mở / tách ra" để mở cánh tủ.', where: 'Dọc tường trong cùng của pantry, dưới mặt đá trắng, từ cây nước tới hốc tủ lạnh.', photos: ['n019', 'n015'], unsure: true },
   pt_upper: { name: 'Tủ bếp trên (màu cam)', cat: 'furniture', effect: 'Dãy 6 cánh tủ treo màu cam, không tay nắm (nhấn mở). Ảnh không thấy bên trong nên chưa biết đựng gì (❓), mô hình để trống.', usage: 'Bấm "Mở / tách ra" để mở cánh tủ.', where: 'Treo trên tường, phía trên mặt đá và cây nước.', photos: ['n019', 'n013'], unsure: true },
   pt_counter: { name: 'Mặt bếp đá trắng', cat: 'furniture', effect: 'Mặt đá trắng vân xám, ốp tường đá trắng phía sau. Trên mặt đá có lò vi sóng, máy nướng bánh mì, ấm siêu tốc, bình thuỷ tinh, khay ly cốc và ổ cắm nối dài.', usage: 'Bấm "Mở / tách ra" để tách các thiết bị trên mặt đá ra xem từng món.', where: 'Trên dãy tủ bếp dưới.', photos: ['n013', 'n019'] },
@@ -24,14 +24,14 @@ export const INFO = {
   pt_chopsticks: { name: 'Ống đũa nhựa (đũa gỗ)', cat: 'container', effect: 'Ống đựng đũa bằng nhựa màu xanh nhạt có lỗ thoát nước, cắm nhiều đôi đũa gỗ.', qty: 'Khoảng 15–20 đôi', where: 'Trên bàn ăn gỗ tựa tường, gần đầu bàn.', photos: ['n016'], unsure: true },
   pt_foodbox: { name: 'Hộp nhựa trong có nắp', cat: 'container', effect: 'Hộp nhựa trong, nắp viền xám đặt nghiêng. Ảnh không rõ bên trong đựng gì (❓).', where: 'Trên bàn ăn gỗ, cạnh ống đũa.', photos: ['n016'], unsure: true },
   pt_jar: { name: 'Lọ nhỏ nắp đỏ', cat: 'container', effect: 'Lọ nhựa nhỏ nắp đỏ, có thể là lọ tăm (❓ chưa đọc được nhãn).', where: 'Trên bàn ăn gỗ, ở đầu bàn; một lọ tương tự đặt trên bàn cạnh cửa kính.', photos: ['n016', 'n018'], unsure: true },
-  pt_window_seat: { name: 'Ghế băng dài tựa cửa kính', cat: 'furniture', effect: 'Bệ ngồi dài chạy dọc vách kính, thân gỗ sáng, đệm ngồi xám đen. Dùng để ngồi ăn hoặc nghỉ, nhìn ra ngoài.', where: 'Dọc vách kính của pantry.', photos: ['n018', 'n019'] },
+  pt_window_seat: { name: 'Ghế băng dài tựa cửa kính', cat: 'furniture', effect: 'Bệ ngồi dài chạy dọc vách kính, thân gỗ sáng, đệm ngồi xám đen. Dùng để ngồi ăn hoặc nghỉ, nhìn ra ngoài.', where: 'Ảnh 018 cho thấy bệ ngồi tựa cửa kính; vị trí cửa kính của gian bếp chưa xác định nên mô hình tạm đặt ở mép gian, quay vào trong (❓).', unsure: true, photos: ['n018', 'n019'] },
   pt_bar_table: { name: 'Bàn chữ nhật chân trụ đen', cat: 'furniture', effect: 'Bàn mặt gỗ sáng hình chữ nhật, chân trụ đen đế tròn, đặt trước ghế băng tựa kính.', where: 'Sát ghế băng tựa cửa kính.', photos: ['n018', 'n019'] },
   pt_round_table: { name: 'Bàn tròn nhỏ chân trụ đen', cat: 'furniture', effect: 'Bàn tròn nhỏ mặt gỗ sáng, chân trụ đen, đặt cạnh bàn chữ nhật bên cửa kính.', where: 'Sát ghế băng tựa cửa kính, cạnh bàn chữ nhật.', photos: ['n018'] },
   pt_bench2: { name: 'Ghế băng gỗ (khu cửa kính)', cat: 'furniture', effect: 'Ghế băng mặt gỗ óc chó, chân sắt đen, đặt đối diện các bàn bên cửa kính.', where: 'Giữa gian, trước bàn cạnh cửa kính.', photos: ['n018', 'n019'] },
   pt_vacuum: { name: 'Máy hút bụi (đen–đỏ)', cat: 'appliance', effect: 'Máy hút bụi dạng thùng màu đen, đế đỏ, có ống mềm và cần hút. Chữ hãng trên thân chưa đọc rõ (❓).', usage: 'Dùng xong cuộn ống gọn, để lại góc.', where: 'Góc pantry sát vách kính, cạnh đầu ghế băng.', photos: ['n018'], unsure: true },
   pt_extinguisher: { name: 'Bình chữa cháy (2 bình đỏ)', cat: 'other', effect: 'Hai bình chữa cháy màu đỏ đặt dưới sàn. Loại bình (bột hay CO2) chưa đọc được nhãn (❓).', usage: 'Khi có cháy: rút chốt, hướng vòi vào gốc lửa, bóp cò. Không kê đồ che bình.', qty: '2 bình', where: 'Dưới sàn, góc giữa vách lam gỗ và cây nước, đầu dãy bếp (vị trí 3D ước lượng ❓).', photos: ['n015'], unsure: true },
   pt_bin: { name: 'Hộp đen có khe trên nắp', cat: 'other', effect: 'Hộp màu đen có khe trên nắp, đặt cạnh bình chữa cháy; có thể là thùng rác (❓ chưa rõ công dụng).', where: 'Dưới sàn, cạnh bình chữa cháy (vị trí 3D ước lượng ❓).', photos: [], unsure: true },
-  tv_corner: { name: 'Góc TV (chân di động)', cat: 'other', effect: 'TV màn hình lớn trên chân di động có bánh xe, kê sát vách kính, dùng trình chiếu khi họp nhanh hoặc xem chung.', usage: 'Đẩy chân TV tới chỗ cần dùng rồi khoá bánh xe.', where: 'Góc phòng làm việc chính, cạnh vách kính, gần quạt treo tường cam.', photos: [] },
+  tv_corner: { name: 'Góc TV (chân di động)', cat: 'other', effect: 'TV màn hình lớn trên chân di động có bánh xe, kê sát vách kính, dùng trình chiếu khi họp nhanh hoặc xem chung.', usage: 'Đẩy chân TV tới chỗ cần dùng rồi khoá bánh xe.', where: 'Góc phòng làm việc chính, sát vách kính và đầu hồi, cạnh cột trắng, gần quạt treo tường cam (video 17/12).', photos: [] },
   tv_screen: { name: 'TV màn hình lớn', cat: 'appliance', effect: 'TV màn hình lớn viền mỏng (ước chừng 75 inch ❓). Hãng và model chưa đọc được.', usage: 'Cách kết nối (HDMI hay trình chiếu không dây) chưa xác nhận (❓).', where: 'Gắn trên chân di động ở góc TV.', photos: [], unsure: true },
   tv_stand: { name: 'Chân TV di động có bánh xe', cat: 'furniture', effect: 'Chân TV 2 trụ đen, đế chữ H có 4 bánh xe, có thanh ngang đặt thiết bị nhỏ.', usage: 'Khoá bánh xe sau khi đặt; không tựa người vào TV.', where: 'Góc TV cạnh vách kính.', photos: [] },
 };
@@ -336,7 +336,7 @@ export function build(ctx) {
 
   // ================= Góc TV (phòng làm việc chính) =================
   const tg = new THREE.Group();
-  tg.position.set(TV_CORNER.x, 0, TV_CORNER.z); tg.rotation.y = P2; // mặt TV nhìn vào phòng (+x)
+  tg.position.set(TV_CORNER.x, 0, TV_CORNER.z); tg.rotation.y = -P2; // mặt TV nhìn vào phòng (−x), lưng sát đầu hồi cạnh vách kính
   ctx.zoneRoot('tv_corner', tg, { name: INFO.tv_corner.name });
   {
     const s = new THREE.Group();
