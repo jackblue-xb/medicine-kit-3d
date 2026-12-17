@@ -1,6 +1,6 @@
 // Bộ công cụ dựng dùng chung cho các khu (zone). Mọi zone nhận `ctx` từ app.js.
 import * as THREE from 'three';
-import { COL, COLUMNS, SHELVES_FULL, SHELVES_NICHE, WALL_Z } from './layout.js';
+import { COL, COLUMNS, SHELVES_FULL, SHELVES_NICHE, WALL_X } from './layout.js';
 
 const lam = (o) => new THREE.MeshLambertMaterial(o);
 export const MAT = {
@@ -19,7 +19,7 @@ export function box(w, h, d, mat, x = 0, y = 0, z = 0, cast = false) {
 const keep = (m) => { m.userData.xkeep = true; return m; };
 
 /**
- * Một cột tủ âm tường (2 cánh). Gốc toạ độ cột: sàn, giữa chiều rộng, giữa chiều sâu; mặt trước hướng +z.
+ * Một cột tủ âm tường (2 cánh). Gốc toạ độ cột: sàn, giữa chiều rộng, giữa chiều sâu; mặt trước hướng +z cục bộ (−x thế giới).
  * Tạo node `<id>` (container, mở = 2 cánh mở ra) và các node kệ `<id>_s1..sN` (container, static),
  * cột có hốc còn có node `<id>_niche` (hốc đen, luôn nhìn thấy).
  * Đồ trong các ngăn có cánh chỉ hiện khi cột đang mở (đỡ tốn draw call).
@@ -55,7 +55,8 @@ export function wallColumn(ctx, colId, name) {
       g.add(pivot); doors.push(pivot);
     }
   }
-  g.position.set(spec.x, 0, WALL_Z + d / 2);
+  // gắn vào tường bên (x = WALL_X), mặt trước (+z cục bộ) quay ra lối đi (−x); +x cục bộ = phía vách kính (+z)
+  g.position.set(WALL_X - d / 2, 0, spec.z); g.rotation.y = -Math.PI / 2;
   const n = ctx.zoneRoot(colId, g, { xray: true, name });
   // Kệ
   const shelfIds = [];

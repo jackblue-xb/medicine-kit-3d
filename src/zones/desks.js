@@ -2,14 +2,14 @@
 // Nguồn: video 17/12 và ảnh 021–027 (chỉ tham khảo, KHÔNG đăng vì có mặt người); số dãy/chỗ theo mô tả của văn phòng.
 // Kích thước bàn ghế là ƯỚC LƯỢNG (❓ chưa đo). Laptop, màn hình, đồ cá nhân không dựng.
 // Hiệu năng: mỗi dãy dùng InstancedMesh (mặt bàn, khung chân, ghế) nên 50 bộ bàn ghế chỉ tốn ~8 lệnh vẽ mỗi dãy.
-import { DESK, DESK_X, DESK_ROWS } from './layout.js';
+import { DESK, DESK_X, DESK_ROWS, END_CABS } from './layout.js';
 
 const ROW_INFO = (n) => ({
   name: `Dãy bàn ${n}${n === 3 ? ' (cạnh tủ y tế)' : ''}`,
   cat: 'furniture',
   effect: 'Dãy bàn làm việc dài, mặt gỗ sáng, khung chân sắt sơn trắng, ngồi đối diện hai bên; giữa hai hàng có vách thấp và vài chậu cây nhỏ. Mỗi người một bàn, ghế xoay văn phòng màu đen.',
   qty: '10 chỗ (5 mỗi bên)',
-  where: n === 3 ? 'Dãy giữa trong 5 dãy; tủ y tế đứng ở đầu dãy, phía cửa gỗ.' : `Dãy thứ ${n} tính từ dãy tủ âm tường ra vách kính.`,
+  where: n === 3 ? 'Dãy giữa trong 5 dãy; tủ y tế chắn ngang đầu dãy, quay ra lối đi, đối diện gian bếp.' : `Dãy thứ ${n} tính từ cửa chính ra vách kính.${END_CABS.includes(n) ? ' Đầu dãy có tủ gỗ trồng lưỡi hổ (bên trong rỗng).' : ''}`,
   usage: 'Chỗ ngồi tự do theo sắp xếp của văn phòng (❓). Cuối ngày dọn mặt bàn, đẩy ghế vào.',
   photos: [],
   unsure: true,
@@ -24,6 +24,12 @@ export const INFO = {
     photos: [], unsure: true,
   },
   ...Object.fromEntries(DESK_ROWS.map((r) => [`desk_r${r.n}`, ROW_INFO(r.n)])),
+  ...Object.fromEntries(END_CABS.map((n) => [`desk_cab${n}`, {
+    name: `Tủ gỗ đầu dãy ${n} (trồng lưỡi hổ)`, cat: 'furniture',
+    effect: 'Tủ gỗ 2 cánh cùng kiểu với tủ y tế, chắn ngang đầu dãy bàn, trên nóc là bồn trồng lưỡi hổ. Bên trong để trống.',
+    where: `Đầu dãy bàn ${n}, phía lối đi dọc tủ trắng.`, usage: 'Bấm "Mở" để xem bên trong (đang trống).',
+    photos: [],
+  }])),
 };
 
 export function build(ctx) {
@@ -47,6 +53,19 @@ export function build(ctx) {
   ctx.zoneRoot('desks', root, { name: INFO.desks.name });
   const L0 = DESK_X.x1 - DESK_X.x0, cxRow = (DESK_X.x0 + DESK_X.x1) / 2;
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+  // Tủ gỗ rỗng đầu dãy (cùng mẫu tủ y tế: thân, 2 cánh, bồn lưỡi hổ), chắn ngang đầu dãy, cánh quay ra lối đi (+x)
+  for (const rn of END_CABS) {
+    const r = DESK_ROWS.find((d) => d.n === rn);
+    const cg = new THREE.Group();
+    cg.add(B.cabinetBody(), B.planter());
+    const doors = B.cabinetDoors(); doors.forEach((d) => cg.add(d));
+    cg.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+    const n = ctx.node(`desk_cab${rn}`, cg, 'desks', { container: true, fixed: true });
+    ctx.placeRaw(n, [0, 0, r.z, 0, Math.PI / 2, 0]);
+    n.onOpen = () => doors.forEach((d, i) => ctx.tweenRotY(d, d.userData.openAngle, 900 + i * 120));
+    n.onClose = () => doors.forEach((d) => ctx.tweenRotY(d, 0, 700));
+  }
 
   for (const r of DESK_ROWS) {
     const g = new THREE.Group();

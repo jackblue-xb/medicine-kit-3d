@@ -7,7 +7,7 @@ import LOGO_URL from '../public/brand/xbrain-logo-480.png';
 import { ZONES } from './zones/index.js';
 import { buildShell } from './zones/shell.js';
 import { wallColumn } from './zones/kit.js';
-import { ROOM, PANTRY, VIEW, DESK, DESK_X, DESK_ROWS, PILLARS } from './zones/layout.js';
+import { ROOM, PANTRY, VIEW, DESK, DESK_X, DESK_ROWS, PILLARS, COL } from './zones/layout.js';
 
 const { Vector3: V3, Quaternion: Q4, Euler, Box3 } = THREE;
 const $ = (s) => document.querySelector(s);
@@ -51,9 +51,9 @@ scene.background = new THREE.Color(0xeceae7);
 scene.fog = new THREE.Fog(0xeceae7, 36, 80);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 120);
 // Toàn cảnh văn phòng nhìn từ phía vách kính, trên cao (tường kiểu nhà búp bê nên nhìn xuyên được)
-const HOME_CAM = MOBILE ? { pos: new V3(2.5, 27, 27), target: new V3(-1.6, 0, -2.6) } : { pos: new V3(4.5, 21, 24), target: new V3(-1.4, 0, -2.2) };
+const HOME_CAM = MOBILE ? { pos: new V3(-2.5, 28, 24), target: new V3(0.4, 0, -1.4) } : { pos: new V3(-7.5, 19, 21), target: new V3(-1.2, 0, -1.6) };
 const CAB_CAM = { pos: new V3(1.75, 1.75, 2.95), target: new V3(0, 0.62, 0.1) };
-camera.position.set(7, 24, 29);
+camera.position.set(-9, 24, 27);
 
 const controls = new OrbitControls(camera, canvasEl);
 controls.enableDamping = true;
@@ -66,8 +66,9 @@ controls.zoomToCursor = !MOBILE;
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8f80, 1.9));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-sun.position.set(2.2, 4, 3.2);
-sun.target.position.set(0, 0.4, 0.4);
+// tủ y tế quay mặt ra +x (lối đi) nên nắng chiếu từ phía +x
+sun.position.set(3.2, 4, -2.2);
+sun.target.position.set(0.4, 0.4, 0);
 scene.add(sun, sun.target);
 if (SHADOWS) {
   sun.castShadow = true;
@@ -83,6 +84,8 @@ if (!SHADOWS) {
   blobM.position.set(0, 0.002, 0); scene.add(blobM);
 }
 const plat = B.platform();
+// bàn trưng bày nằm trước mặt tủ y tế: xoay cùng tủ (tủ quay mặt ra +x)
+plat.position.applyAxisAngle(new V3(0, 1, 0), Math.PI / 2); plat.rotation.y += Math.PI / 2;
 plat.scale.set(1, 0.001, 1); plat.visible = false;
 scene.add(plat);
 
@@ -150,9 +153,10 @@ const cabObj = new THREE.Group();
 cabObj.add(B.cabinetBody());
 const doors = B.cabinetDoors();
 doors.forEach((d) => cabObj.add(d));
+cabObj.rotation.y = P2;   // chắn ngang đầu dãy bàn 3, cánh quay ra lối đi (+x), đối diện gian bếp
 world.add(cabObj);
 const cab = node('cabinet', cabObj, null, { container: true });
-cab.home = { pos: new V3(), quat: new Q4() }; cab.exp = cab.home; cab.scale0 = new V3(1, 1, 1);
+cab.home = { pos: new V3(), quat: cabObj.quaternion.clone() }; cab.exp = cab.home; cab.scale0 = new V3(1, 1, 1);
 cab.onOpen = () => doors.forEach((d, i) => tweenRotY(d, d.userData.openAngle, 900 + i * 120));
 cab.onClose = () => doors.forEach((d) => tweenRotY(d, 0, 700));
 
@@ -950,7 +954,8 @@ function endPointer(ev) {
     const n = drag.n;
     // thả xuống: trên bàn trưng bày thì nằm trên mặt bàn, ra ngoài thì rơi xuống sàn
     const w = n.obj.getWorldPosition(new V3());
-    const onPlat = plat.visible && Math.abs(w.x - 0.025) <= 0.93 && Math.abs(w.z - 0.85) <= 0.48;
+    const lw = cabObj.worldToLocal(w.clone());   // toạ độ theo tủ (bàn trưng bày ở trước mặt tủ)
+    const onPlat = plat.visible && Math.abs(lw.x - 0.025) <= 0.93 && Math.abs(lw.z - 0.85) <= 0.48;
     const box = new Box3().setFromObject(n.obj);
     w.y += (onPlat ? PL : 0) - box.min.y;
     const target = n.obj.parent.worldToLocal(w);
@@ -1037,13 +1042,13 @@ addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
 // Vùng đi được: phòng chính + gian bếp mở (đi thẳng vào); không đi xuyên dãy bàn, cột, tủ y tế
 const AREAS = [
-  [ROOM.x0 + 0.35, ROOM.x1 - 0.35, ROOM.z0 + 0.8, ROOM.z1 - 0.35],
-  [PANTRY.x0 + 0.35, PANTRY.x1 - 0.35, PANTRY.z0 + 0.95, ROOM.z0 + 1],
+  [ROOM.x0 + 0.35, ROOM.x1 - COL.d - 0.3, ROOM.z0 + 0.35, ROOM.z1 - 0.35],
+  [ROOM.x1 - 1, PANTRY.x1 - 0.95, PANTRY.z0 + 0.35, PANTRY.z1 - 0.35],
 ];
 const BLOCKS = [
   ...DESK_ROWS.map((r) => [DESK_X.x0 - 0.2, DESK_X.x1 + 0.2, r.z - DESK.d - 0.25, r.z + DESK.d + 0.25]),
   ...PILLARS.map(([x, z]) => [x - 0.45, x + 0.45, z - 0.45, z + 0.45]),
-  [-0.85, 0.85, -0.55, 0.55],
+  ...[-3.2, 0, 3.2].map((z) => [-0.45, 0.45, z - 0.8, z + 0.8]),   // tủ gỗ đầu dãy 2, 3 (tủ y tế), 4
 ];
 const inBox = (p, [x0, x1, z0, z1]) => p.x >= x0 && p.x <= x1 && p.z >= z0 && p.z <= z1;
 const inArea = (p) => AREAS.some((a) => inBox(p, a)) && !BLOCKS.some((b) => inBox(p, b));
@@ -1086,7 +1091,7 @@ function setWalk(on) {
     stopTour();
     // đứng tại điểm nhìn hiện tại (nếu ngoài phòng thì ra giữa lối đi trước dãy tủ), hướng nhìn giữ nguyên
     const p = controls.target.clone(); p.y = 1.6;
-    if (!inArea(p)) p.set(1.8, 1.6, 1.6);
+    if (!inArea(p)) p.set(1.2, 1.6, -9.5);
     const fwd = new V3().subVectors(controls.target, camera.position); fwd.y = 0;
     if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1);
     fwd.normalize();

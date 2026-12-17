@@ -3,7 +3,7 @@
 // nền cảnh sông Hàn + cầu Thuận Phước ngoài vách kính (vẽ minh hoạ, không phải ảnh thật).
 // Nguồn tham khảo: ảnh new rsrc 001–005, 014, 017–031, 147–151, video 17/12 và ảnh chụp màn hình khoanh vùng (bố cục và kích thước ƯỚC LƯỢNG ❓).
 import * as THREE from 'three';
-import { ROOM, PANTRY, DOOR_X, WALL_Z, COLUMNS, COL, PILLARS } from './layout.js';
+import { ROOM, PANTRY, DOOR_Z, WALL_X, COLUMNS, COL, PILLARS, PANEL_Z, ENTRY_X } from './layout.js';
 
 const lam = (o) => new THREE.MeshLambertMaterial(o);
 
@@ -67,13 +67,13 @@ export function buildShell(ctx) {
   pf.position.set(pcx, 0.002, pcz); g.add(pf);
   const ground = plane(80, 80, lam({ color: 0xdedcd8 })); ground.rotation.x = -Math.PI / 2; ground.position.set(cx, -0.02, cz - 2); g.add(ground);
 
-  // --- Tường (mặt trong). Tường tủ (z0) chừa cửa mở sang gian bếp; 2 đầu hồi (x0, x1); vách kính ở z1
+  // --- Tường (mặt trong). Tường cuối (z0, có cửa chính); tường trái (x0); tường bên tủ (x1) chừa lối mở sang bếp; vách kính ở z1
   const wTop = (w, h, x, z, ry, y = h / 2) => { const m = plane(w, h, wallM); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
-  wTop(P.x0 - ROOM.x0, H, (ROOM.x0 + P.x0) / 2, ROOM.z0, 0);
-  wTop(ROOM.x1 - P.x1, H, (P.x1 + ROOM.x1) / 2, ROOM.z0, 0);
-  wTop(pw, 0.35, pcx, ROOM.z0, 0, H - 0.175);                    // dầm trên lối vào bếp
+  wTop(W, H, cx, ROOM.z0, 0);
   wTop(D, H, ROOM.x0, cz, Math.PI / 2);
-  wTop(D, H, ROOM.x1, cz, -Math.PI / 2);
+  wTop(P.z0 - ROOM.z0, H, ROOM.x1, (ROOM.z0 + P.z0) / 2, -Math.PI / 2);
+  wTop(ROOM.z1 - P.z1, H, ROOM.x1, (P.z1 + ROOM.z1) / 2, -Math.PI / 2);
+  wTop(pd, 0.35, ROOM.x1, pcz, -Math.PI / 2, H - 0.175);           // dầm trên lối vào bếp
   // --- Vách kính + rèm cuốn màu be (ảnh 004, 014, 018, video 17/12)
   const glassM = new THREE.MeshLambertMaterial({ color: 0xa9c8d8, transparent: true, opacity: 0.28, depthWrite: false });
   const blindM = lam({ color: 0xd9ccb1 });
@@ -140,26 +140,33 @@ export function buildShell(ctx) {
     f.position.set(x, 2.35, z); f.rotation.y = ry; g.add(noPick(f));
   };
   for (const z of [-6, -1, 4]) fan(ROOM.x0 + 0.02, z, Math.PI / 2);
-  for (const z of [-4, 1, 8.2]) fan(ROOM.x1 - 0.02, z, -Math.PI / 2);
-  // --- Cửa gỗ phòng họp cạnh dãy tủ (ảnh 151) + tủ điện (ảnh 031)
-  const doorM = lam({ color: 0xc9a46c });
-  g.add(box(DOOR_X.x1 - DOOR_X.x0 + 0.12, 2.3, 0.04, doorM, (DOOR_X.x0 + DOOR_X.x1) / 2, 0, ROOM.z0 + 0.02));   // khung
-  g.add(box(DOOR_X.x1 - DOOR_X.x0, 2.2, 0.05, lam({ color: 0xb8915a }), (DOOR_X.x0 + DOOR_X.x1) / 2, 0, ROOM.z0 + 0.04));
-  g.add(box(0.03, 0.03, 0.06, lam({ color: 0x999999 }), DOOR_X.x0 + 0.12, 1.0, ROOM.z0 + 0.08));
-  const k1 = COLUMNS[0];
-  g.add(box(0.35, 0.5, 0.06, lam({ color: 0xc9cbc8 }), k1.x - COL.w / 2 - 0.35, 1.3, ROOM.z0 + 0.03));
+  for (const z of [5.5, 8.4]) fan(ROOM.x1 - 0.02, z, -Math.PI / 2);
+  fan(-4, ROOM.z0 + 0.02, 0);
+  // --- Cửa gỗ phòng họp ngay sau k6 (ảnh 027, 151) + tủ điện bên trái k1 (ảnh 031, 148)
+  const dz = DOOR_Z.z1 - DOOR_Z.z0, dcz = (DOOR_Z.z0 + DOOR_Z.z1) / 2;
+  g.add(box(0.04, 2.3, dz + 0.12, lam({ color: 0xc9a46c }), WALL_X - 0.02, 0, dcz));          // khung
+  g.add(box(0.05, 2.2, dz, lam({ color: 0xb8915a }), WALL_X - 0.04, 0, dcz));
+  g.add(box(0.06, 0.03, 0.03, lam({ color: 0x999999 }), WALL_X - 0.08, 1.0, DOOR_Z.z0 + 0.12));
+  g.add(box(0.06, 0.5, 0.35, lam({ color: 0xc9cbc8 }), WALL_X - 0.03, 1.3, PANEL_Z));
   // Ốp trần phía trên dãy tủ (tủ cao 2.6, trần 3.0)
-  const k6 = COLUMNS[COLUMNS.length - 1];
-  g.add(box(k6.x - k1.x + COL.w, H - COL.h, COL.d, wallM, (k1.x + k6.x) / 2, COL.h, WALL_Z + COL.d / 2));
+  const k1 = COLUMNS[0], k6 = COLUMNS[COLUMNS.length - 1];
+  g.add(box(COL.d, H - COL.h, k6.z - k1.z + COL.w, wallM, WALL_X - COL.d / 2, COL.h, (k1.z + k6.z) / 2));
+  // --- Cửa chính (kính khung đen, 2 cánh) ở tường cuối, đầu lối đi (❓ vị trí ước lượng)
+  const ew = ENTRY_X.x1 - ENTRY_X.x0, ecx = (ENTRY_X.x0 + ENTRY_X.x1) / 2;
+  for (const x of [ENTRY_X.x0, ecx, ENTRY_X.x1]) g.add(box(0.06, 2.35, 0.06, mullM, x, 0, ROOM.z0 + 0.04));
+  g.add(box(ew + 0.06, 0.06, 0.06, mullM, ecx, 2.33, ROOM.z0 + 0.04));
+  for (const sx of [-1, 1]) { const gl = box(ew / 2 - 0.08, 2.25, 0.02, glassM, ecx + sx * ew / 4, 0.05, ROOM.z0 + 0.06); g.add(noPick(gl)); }
+  g.add(box(0.03, 0.6, 0.04, lam({ color: 0xb9bcbf }), ecx - 0.08, 0.8, ROOM.z0 + 0.1));
+  g.add(box(0.03, 0.6, 0.04, lam({ color: 0xb9bcbf }), ecx + 0.08, 0.8, ROOM.z0 + 0.1));
 
-  // --- Gian bếp mở: lùi sau tường tủ, đi thẳng vào không qua cửa; vách trái (x0) chung với phòng họp
+  // --- Gian bếp mở: lùi sau tường bên, đi thẳng vào không qua cửa; vách phía cửa kính đối diện, vách phía cửa chính chung với phòng họp
   const pwall = (w, x, z, ry) => { const m = plane(w, P.h, wallM); m.position.set(x, P.h / 2, z); m.rotation.y = ry; g.add(m); };
-  pwall(pw, pcx, P.z0, 0);
-  pwall(pd, P.x0, pcz, Math.PI / 2);
   pwall(pd, P.x1, pcz, -Math.PI / 2);
-  // vách lam gỗ ốp tường bên phải gian bếp (ảnh 017, 020)
+  pwall(pw, pcx, P.z0, 0);
+  pwall(pw, pcx, P.z1, Math.PI);
+  // vách lam gỗ ngăn một phần lối vào bếp, phía phòng họp (ảnh 016, 020)
   const slatM = lam({ map: slatTex() });
-  for (let z = P.z0 + 2.2; z < P.z1 - 0.1; z += 0.12) g.add(box(0.05, P.h - 0.05, 0.04, slatM, P.x1 - 0.03, 0, z));
+  for (let z = P.z0 + 0.06; z < P.z0 + 1.1; z += 0.12) g.add(box(0.05, P.h - 0.05, 0.04, slatM, P.x0 + 0.04, 0, z));
 
   root.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.userData.shell = true; } });
   ctx.scene.add(root);
